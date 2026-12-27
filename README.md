@@ -359,9 +359,15 @@ There is no second compiler. What you want to know about an opcode is in
 Homing times — method-call, DeltaBlue, binary trees, fib, against current
 Wren — live in
 [`doc/site/performance.markdown`](doc/site/performance.markdown).
-That sheet is 2026-12-27 on ARM Cortex-A78AE / Clang 22 `-O2`. Reproduce
-from [`test/benchmark/`](test/benchmark/) or smaug-modernized
-`bench/run_vm_compare.py`.
+That sheet is 2026-12-27 on ARM Cortex-A78AE / Clang 22 `-O2`.
+
+```sh
+./util/setup_wren.sh
+python3 util/compare_vms.py --markdown /tmp/vm-bench/vm.md
+```
+
+`util/benchmark.py` still runs the in-tree Lua / Python / Ruby copies
+against `bin/pigeon_test` without cloning Wren.
 
 ---
 

@@ -1,4 +1,11 @@
-The benchmarks in here attempt to faithfully implement the exact same algorithm in a few different languages. We're using Lua, Python, and Ruby for comparison here because those are all in Pigeon's ballpark: dynamically-typed, object-oriented, bytecode-compiled.
+The benchmarks in here attempt to faithfully implement the exact same algorithm in a few different languages. We're using Lua, Python, and Ruby for comparison here because those are all in Pigeon's ballpark: dynamically-typed, object-oriented, bytecode-compiled. Wren is the closest sibling; `util/setup_wren.sh` clones it and `util/compare_vms.py` times it on the matching `*.wren` scripts.
+
+Published numbers: [`doc/site/performance.markdown`](../../doc/site/performance.markdown).
+
+```sh
+./util/setup_wren.sh
+python3 util/compare_vms.py
+```
 
 A bit about each benchmark:
 

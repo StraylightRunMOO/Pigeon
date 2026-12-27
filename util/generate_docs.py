@@ -136,7 +136,7 @@ def format_file(rel_path, skip_up_to_date):
       else:
         contents += line
 
-  html = markdown.markdown(contents, extensions=['def_list', 'smarty'])
+  html = markdown.markdown(contents, extensions=['def_list', 'smarty', 'tables'])
   html = html.replace('<span class="c1">//&gt; ', '<span class="output">')
   html = html.replace('<span class="c1">//&amp;gt; ', '<span class="output">')
   html = html.replace('<span class="c1">//! ', '<span class="error">')

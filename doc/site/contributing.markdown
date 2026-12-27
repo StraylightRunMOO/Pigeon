@@ -18,6 +18,16 @@ python3 util/test.py
 The harness is `build/bin/pigeon_test`. Tests are `.pg` files with
 `// expect:` comments. Copy an existing one. Do not invent a framework.
 
+Language benches vs current Wren:
+
+<pre class="snippet" data-lang="bash">
+./util/setup_wren.sh
+python3 util/compare_vms.py
+</pre>
+
+Ten trials, best time kept. The published sheet is
+[performance.html](performance.html).
+
 ## Code
 
 Focused diffs. C11, two-space indent, K&R braces, `pigeonCamelCase()`,

@@ -5,14 +5,20 @@ Linux 5.15.148-tegra, Clang 22.1.3 `-O2 -DNDEBUG`. Pigeon 0.5 (`daf0b96`)
 against Wren main (`99d2f0b`), Lua 5.4.4, LuaJIT 2.1.0-beta3 with the JIT
 **off**, CPython 3.10.12, Ruby 3.0.2. Ten runs, best time kept.
 
-This kernel is below suspenders' 5.19 io_uring threshold. Language benches
-do not use the host scheduler; still, regenerate on a typical x86_64 Linux
-≥ 5.19 box before quoting these as the garden-variety numbers.
+Language benches do not use the host scheduler. Still, regenerate on a
+typical x86_64 Linux box before quoting these as the garden-variety
+numbers.
 
 Pigeon adds numeric opcodes for `+ - * /` and comparisons, and a
-monomorphic `CALL_*` cache. Those are in the bars below. Reproduce from
-[`test/benchmark/`](https://github.com/StraylightRunMOO/pigeon/tree/master/test/benchmark)
-or smaug-modernized `bench/run_vm_compare.py`.
+monomorphic `CALL_*` cache. Those are in the bars below. Reproduce:
+
+<pre class="snippet" data-lang="bash">
+./util/setup_wren.sh
+python3 util/compare_vms.py --markdown /tmp/vm-bench/vm.md
+</pre>
+
+Scripts live in [`test/benchmark/`](https://github.com/StraylightRunMOO/Pigeon/tree/master/test/benchmark).
+Wren's copies come from the clone `setup_wren.sh` plants in `/tmp/vm-bench/wren`.
 
 **Shorter bars are better.** LuaJIT with the JIT *on* is a different
 bucket and is omitted from the charts.
@@ -94,9 +100,123 @@ bucket and is omitted from the charts.
 </table>
 
 Pigeon is 1.13× Wren on method_call, 1.18× on DeltaBlue, 1.36× on binary
-trees, 1.48× on fib. Numeric maps still belong to Lua. Full tables,
-LuaJIT-with-JIT, API call benches, and the smaug core loop numbers live
-in smaug-modernized `docs/BENCHMARKS.md`.
+trees, 1.48× on fib. Numeric maps still belong to Lua.
+
+## Versions
+
+| Piece | Version |
+| --- | --- |
+| Compiler | Clang 22.1.3, `-O2 -DNDEBUG` |
+| Pigeon | 0.5 `daf0b96` |
+| Wren | main `99d2f0b` (latest tag is 0.4.0) |
+| Lua | 5.4.4 |
+| LuaJIT | 2.1.0-beta3 (`-joff` is the interpreter; unadorned `luajit` is the JIT) |
+| CPython | 3.10.12 |
+| Ruby | 3.0.2p107 |
+
+Pigeon ran with NaN tagging and computed gotos.
+
+## Pigeon vs Wren
+
+Best of 10. Ratio is Wren time / Pigeon time (above 1.00× means Pigeon is
+faster).
+
+| Benchmark | Pigeon (s) | Wren (s) | Wren / Pigeon |
+| --- | ---: | ---: | ---: |
+| method_call | 0.2001 | 0.2266 | 1.13× |
+| delta_blue | 0.1952 | 0.2294 | 1.18× |
+| binary_trees | 0.2844 | 0.3867 | 1.36× |
+| binary_trees_gc | 1.3216 | 1.3151 | 1.00× |
+| fib | 0.3022 | 0.4461 | 1.48× |
+| fibers | 0.0518 | 0.0726 | 1.40× |
+| for | 0.1357 | 0.1382 | 1.02× |
+| map_numeric | 2.4186 | 2.3778 | 0.98× |
+| map_string | 0.2069 | 0.2159 | 1.04× |
+| string_equals | 0.3086 | 0.3338 | 1.08× |
+| api_call | 0.0785 | 0.1055 | 1.34× |
+| api_foreign_method | 0.4598 | 0.5610 | 1.22× |
+
+Pigeon is ahead on 10 of 12, tied on GC binary-trees, and 2% behind on
+numeric maps. The method-call and DeltaBlue wins are the ones that matter
+for object dispatch: numeric opcodes plus the monomorphic `CALL_*` cache
+on top of the Wren object model.
+
+## Interpreter bucket
+
+LuaJIT **with the JIT on** is a different class (bucket 3). The tables
+below keep `-joff` so Pigeon, Wren, Lua, CPython, and Ruby sit in the
+same bytecode-interpreter bucket.
+
+### method_call
+
+| Runtime | Best (s) | vs pigeon | σ |
+| --- | ---: | ---: | ---: |
+| pigeon | 0.2001 | 1.00× | 0.0039 |
+| wren | 0.2266 | 1.13× | 0.0022 |
+| luajit (-joff) | 0.3060 | 1.53× | 0.0017 |
+| ruby | 0.3103 | 1.55× | 0.0051 |
+| lua | 0.3645 | 1.82× | 0.0094 |
+| python3 | 1.0222 | 5.11× | 0.0053 |
+
+### delta_blue
+
+| Runtime | Best (s) | vs pigeon | σ |
+| --- | ---: | ---: | ---: |
+| pigeon | 0.1952 | 1.00× | 0.0006 |
+| wren | 0.2294 | 1.18× | 0.0007 |
+| python3 | 0.6326 | 3.24× | 0.0032 |
+
+### binary_trees
+
+| Runtime | Best (s) | vs pigeon | σ |
+| --- | ---: | ---: | ---: |
+| luajit (-joff) | 0.2185 | 0.77× | 0.0018 |
+| pigeon | 0.2844 | 1.00× | 0.0014 |
+| ruby | 0.2981 | 1.05× | 0.0016 |
+| wren | 0.3867 | 1.36× | 0.0021 |
+| lua | 0.3883 | 1.37× | 0.0035 |
+| python3 | 0.5796 | 2.04× | 0.0013 |
+
+### fib
+
+| Runtime | Best (s) | vs pigeon | σ |
+| --- | ---: | ---: | ---: |
+| luajit (-joff) | 0.1952 | 0.65× | 0.0011 |
+| lua | 0.2674 | 0.88× | 0.0089 |
+| ruby | 0.2983 | 0.99× | 0.0066 |
+| pigeon | 0.3022 | 1.00× | 0.0012 |
+| wren | 0.4461 | 1.48× | 0.0019 |
+| python3 | 0.7676 | 2.54× | 0.0023 |
+
+### fibers, for, maps, strings, API
+
+| Benchmark | pigeon | wren | lua | luajit (-joff) | python3 | ruby |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| fibers | 0.0518 | 0.0726 | — | — | — | — |
+| for | 0.1357 | 0.1382 | 0.0789 | 0.0381 | 0.2632 | 0.1709 |
+| map_numeric | 2.4186 | 2.3778 | 0.1123 | 0.1117 | 1.0656 | 3.2975 |
+| map_string | 0.2069 | 0.2159 | 0.1914 | 0.1337 | 0.1339 | 0.3518 |
+| string_equals | 0.3086 | 0.3338 | — | — | 0.6106 | — |
+| binary_trees_gc | 1.3216 | 1.3151 | — | — | — | — |
+| api_call | 0.0785 | 0.1055 | — | — | — | — |
+| api_foreign_method | 0.4598 | 0.5610 | — | — | — | — |
+
+Lua tables are still the map champion. Pigeon/Wren maps are object hash
+tables, not Lua's array-part tables.
+
+## LuaJIT with the JIT
+
+Same scripts, `luajit` with the JIT enabled. This is the third performance
+bucket, not an interpreter comparison.
+
+| Benchmark | luajit (s) | vs pigeon |
+| --- | ---: | ---: |
+| method_call | 0.0180 | 0.09× |
+| binary_trees | 0.1177 | 0.41× |
+| fib | 0.0424 | 0.14× |
+| for | 0.0243 | 0.18× |
+| map_numeric | 0.0172 | 0.01× |
+| map_string | 0.0912 | 0.44× |
 
 ## Why is Pigeon fast?
 

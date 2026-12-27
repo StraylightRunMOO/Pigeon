@@ -7,13 +7,13 @@ pre[class*="language-"] {
 	background: none;
 	text-shadow: none;
 	font-family: "IBM Plex Mono", Menlo, Monaco, Consolas, monospace;
-	font-size: 1em;
+	font-size: 13px;
 	text-align: left;
 	white-space: pre;
 	word-spacing: normal;
 	word-break: normal;
 	word-wrap: normal;
-	line-height: 1.5;
+	line-height: 1.45;
 	-moz-tab-size: 2;
 	-o-tab-size: 2;
 	tab-size: 2;

@@ -29,7 +29,10 @@ export const color = {
 export const font = {
   body: '"IBM Plex Sans", "Segoe UI", sans-serif',
   head: '"IBM Plex Serif", "Iowan Old Style", "Palatino Linotype", Palatino, serif',
-  code: '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace'
+  code: '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace',
+  /* Try editor and static <pre> snippets share this size. */
+  codeSize: 13,
+  codeLine: 1.45
 }
 
 export const space = {

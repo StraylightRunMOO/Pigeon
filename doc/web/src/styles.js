@@ -104,16 +104,19 @@ export const { classes } = sheet({
       background: color.code,
       border: `1px solid ${color.border}`,
       borderRadius: 6,
-      padding: '0.85em 0.95em',
+      padding: '0.7rem 0.85rem',
       overflow: 'auto',
       margin: '0 0 1.1em',
-      lineHeight: 1.5,
-      fontSize: 13
+      lineHeight: font.codeLine,
+      fontSize: font.codeSize,
+      fontFamily: font.code
     },
-    'pre code': {
+    'pre code, pre code[class*="language-"], code[class*="language-"]': {
       background: 'none',
       padding: 0,
-      fontSize: 13,
+      fontFamily: font.code,
+      fontSize: font.codeSize,
+      lineHeight: font.codeLine,
       color: color.text
     },
     'span.output': { color: color.pink, fontStyle: 'italic' },

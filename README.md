@@ -8,9 +8,12 @@
 
 # Pigeon
 
-**A small, class-based concurrent scripting language.** One-pass compiler, stack
-VM, fibers in the language, C11 you can read. Think Smalltalk in a Lua-sized
-package. The public name, the C API, and the CLI are Pigeon 0.5.
+**Smalltalk in a C library.**
+
+A class-based concurrent scripting language: one-pass compiler, stack VM,
+fibers in the language, a stdlib you can `import`. Derived from
+[Wren](https://wren.io). Version 0.5 is the first release that is done
+pretending otherwise.
 
 ```dart
 System.print("Hello, world!")
@@ -35,6 +38,32 @@ runtime to install besides the binary you just built.
 The honest way to evaluate a language is the way you would evaluate a bird:
 what it can do, what it costs to keep, and where it will not fly. Here are
 the answers, in that order.
+
+---
+
+## From Wren
+
+The object model, the bytecode shape, and a lot of the taste are still
+Wren's. Pigeon is the fork after we wanted a stdlib, a CMake build, and
+syntax that did not require `Fn.new` to make a closure.
+
+| | Wren 0.4 | Pigeon 0.5 |
+|---|---|---|
+| Closures | `Fn.new { \|a, b\| a + b }` | `fn (a, b) { a + b }` |
+| Zero-arg methods | `obj.method()` | `obj.method` |
+| Calling a function | `f.call()` | `f()` |
+| `0` in boolean context | truthy | falsy |
+| Host objects in source | — | `#123` via `objectNumberFn` |
+| `+ - * /` and comparisons | always a method | Num opcodes, method fallback |
+| Calls | lookup every time | monomorphic `CALL_*` cache |
+| Stdlib | optional Random and Meta | `fs`, `io`, `os`, `time`, `math`, `json`, … |
+| Build | Premake | CMake; Memento, Suspenders, swizz.h |
+| C API | `wren.h` | `pigeon.h` |
+| Scripts | `.wren` | `.pg` |
+
+`this` and `super` inside closures in methods resolve correctly. Empty
+lists and maps stay truthy. Compatibility shims are gone; embedders use
+the Pigeon names.
 
 ---
 
@@ -87,26 +116,6 @@ a theology degree. That is the trade-off, and we make it openly.
 Version is 0.5. The embed ABI is the public API in `pigeon.h`. Treat it as
 young. There is no package manager. Scripts are `.pg` files you point the
 CLI at, or strings you hand to `pigeonInterpret`.
-
----
-
-## What's new in 0.5.0
-
-- **The name is Pigeon.** C API `pigeon.h`, CMake package `Pigeon`, CLI
-  `pigeon`, tests `pigeon_test`. Scripts are `.pg`. The compatibility shims
-  are gone; embedders use the Pigeon names.
-- **`fn`.** Anonymous functions are `fn (a, b) { a + b }`. `Fn.new` is
-  history. Zero-arg methods drop the parens (`obj.method`). Closures are
-  callable with `f()`.
-- **`0` is falsy.** `0 || "default"` yields `"default"`. Empty lists and
-  maps stay truthy.
-- **Object numbers.** `#123` is a host hook: the `objectNumberFn` callback
-  fills slot 0, and the VM stores that value in the constant pool.
-- **Numeric opcodes and a call cache.** Infix arithmetic and comparisons
-  take a Num fast path. `CALL_*` remembers the last class that landed.
-- **CMake, Memento, Suspenders, swizz.h.** Premake is gone. Allocation and
-  host coroutines come from the sibling libraries. Symbol lookup is a
-  SIMD hash table.
 
 ---
 
@@ -394,7 +403,5 @@ Loft it.
 
 ## Acknowledgments
 
-This tree is derived from [Wren](https://wren.io), originally by Robert
-Nystrom and contributors. The object model, the bytecode shape, and a lot
-of the taste are still theirs. Pigeon 0.5 is the fork after that: CMake,
-the stdlib, fibers on Suspenders, and the names on the door.
+Pigeon is derived from [Wren](https://wren.io), originally by Robert Nystrom
+and contributors. See [From Wren](#from-wren).

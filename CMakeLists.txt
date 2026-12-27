@@ -181,8 +181,6 @@ set_source_files_properties(src/vm/pigeon_core.c PROPERTIES
     OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/vm/pigeon_core.pg.inc)
 set_source_files_properties(src/optional/pigeon_opt_random.c PROPERTIES
     OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/optional/pigeon_opt_random.pg.inc)
-set_source_files_properties(src/optional/pigeon_opt_meta.c PROPERTIES
-    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/optional/pigeon_opt_meta.pg.inc)
 set_source_files_properties(src/std/fs/fs.c PROPERTIES
     OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/fs/fs.pg.inc)
 set_source_files_properties(src/std/io/io.c PROPERTIES

@@ -10,36 +10,11 @@
 
 **Smalltalk in a C library.**
 
-A class-based concurrent scripting language: one-pass compiler, stack VM,
-fibers in the language, a stdlib you can `import`. Derived from
-[Wren](https://wren.io). Version 0.5 is the first release that is done
-pretending otherwise.
-
-```dart
-System.print("Hello, world!")
-
-class Pigeon {
-  flyTo(city) {
-    System.print("Flying to %(city)")
-  }
-}
-
-var adjectives = Fiber.new {
-  ["small", "clean", "fast"].each {|word| Fiber.yield(word) }
-}
-
-while (!adjectives.isDone) System.print(adjectives.call())
-```
-
-That is a complete program. `./build/bin/pigeon example/hello.pg` prints a
-greeting and returns. There is no project file, no package manifest, and no
-runtime to install besides the binary you just built.
-
-The honest way to evaluate a language is the way you would evaluate a bird:
-what it can do, what it costs to keep, and where it will not fly. Here are
-the answers, in that order.
-
----
+A class-based concurrent scripting language, forked from
+[Wren](https://wren.io): one-pass compiler, stack VM, fibers in the
+language. Same object model and bytecode taste. Then `fn`, methods
+without empty `()`, a stdlib you can `import`, CMake, `pigeon.h`.
+Version 0.5 is the first release that is done pretending otherwise.
 
 ## From Wren
 
@@ -64,6 +39,30 @@ syntax that did not require `Fn.new` to make a closure.
 `this` and `super` inside closures in methods resolve correctly. Empty
 lists and maps stay truthy. Compatibility shims are gone; embedders use
 the Pigeon names.
+
+```dart
+System.print("Hello, world!")
+
+class Pigeon {
+  flyTo(city) {
+    System.print("Flying to %(city)")
+  }
+}
+
+var adjectives = Fiber.new {
+  ["small", "clean", "fast"].each {|word| Fiber.yield(word) }
+}
+
+while (!adjectives.isDone) System.print(adjectives.call())
+```
+
+That is a complete program. `./build/bin/pigeon example/hello.pg` prints a
+greeting and returns. There is no project file, no package manifest, and no
+runtime to install besides the binary you just built.
+
+The honest way to evaluate a language is the way you would evaluate a bird:
+what it can do, what it costs to keep, and where it will not fly. Here are
+the answers, in that order.
 
 ---
 

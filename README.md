@@ -1,8 +1,8 @@
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/images/pigeon-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset=".github/images/pigeon-light.png">
-  <img src=".github/images/pigeon-light.png" width="480" alt="Pigeon">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/pigeon.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/images/pigeon-light.svg">
+  <img src=".github/images/pigeon-light.svg" width="440" alt="Pigeon">
 </picture>
 </p>
 

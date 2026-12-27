@@ -56,3 +56,8 @@ Makefile
 !cmake/
 install_manifest.txt
 compile_commands.json
+
+# Docs frontend
+/doc/web/node_modules
+/doc/site/static/site.js
+/doc/site/static/try.js

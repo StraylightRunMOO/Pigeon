@@ -108,7 +108,9 @@ python3 util/generate_docs.py
 ```
 
 Outputs land in `build-wasm/bin/` and are copied to `doc/site/static/` as
-`pigeon_try.js` and `pigeon_try.wasm`. Details: `try/readme.md`.
+`pigeon_try.js` and `pigeon_try.wasm`. The docs chrome is Preact + JSS in
+`doc/web/`; `generate_docs.py` runs esbuild, then writes HTML to `build/docs`.
+Details: `try/readme.md`.
 
 The public site is
 [straylightrunmoo.github.io/Pigeon](https://straylightrunmoo.github.io/Pigeon/).

@@ -21,10 +21,12 @@ CLI are also skipped; the only extra target is `pigeon_try`.
 
 ## How the page works
 
-`doc/site/try/template.html` loads `pigeon_try.js`, which fetches
-`pigeon_try.wasm`. The page calls `pigeon_compile` in `main.try.c` through
-Emscripten's `cwrap`. `System.print` lands in `Module.print`; compile and
-runtime errors go through `Module.printErr`.
+Try is its own Preact app (`doc/web/src/try.jsx`), Go-tour style: lesson on
+the left, editor and output on the right. `doc/web/try.html` loads
+`pigeon_try.js`, which fetches `pigeon_try.wasm`. The page calls
+`pigeon_compile` in `main.try.c` through Emscripten's `cwrap`.
+`System.print` lands in `Module.print`; compile and runtime errors go
+through `Module.printErr`.
 
 Each run constructs a fresh VM, so one snippet cannot leak into the next.
 Stdlib modules load from the baked-in sources. `fs` / `os` talk to
@@ -33,5 +35,6 @@ Emscripten's stubs, not a real disk.
 ## Notes
 
 - Host code lives in `main.try.c`. It does not pull in `test/`.
-- Emscripten's default HTML shell is unused; the Try template is the page.
-- A longer Go-style tour can grow from the lesson list in `doc/site/static/pigeon.js`.
+- Lessons live in `doc/web/src/try/lessons.js`.
+- `python3 util/generate_docs.py` bundles the frontend with esbuild, then
+  writes `build/docs`.

@@ -1,8 +1,4 @@
-^title
-
-## Smalltalk in a C library
-
----
+^title Smalltalk in a C library
 
 A class-based concurrent scripting language, forked from [Wren][]. Same object
 model. Same bytecode taste. Then `fn`, methods without empty `()`, a stdlib
@@ -11,7 +7,7 @@ stopped pretending otherwise.
 
 [wren]: https://wren.io
 
-### From Wren
+## From Wren
 
 <table class="from-wren">
   <tbody>
@@ -114,14 +110,14 @@ you just built.
 
 ---
 
-Try it [in the browser][browser], [build it][started], or
-[send a patch][contribute].
+<p class="cta">
+<a class="cta-try" href="try/">Try it</a>
+<a href="getting-started.html">Build it</a>
+<a href="contributing.html">Send a patch</a>
+</p>
 
 [syntax]: syntax.html
 [perf]: performance.html
 [classes]: classes.html
 [fibers]: concurrency.html
 [embedding]: embedding
-[started]: getting-started.html
-[browser]: try
-[contribute]: contributing.html

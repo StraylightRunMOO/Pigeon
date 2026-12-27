@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{TITLE}} – Pigeon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#262334" />
+<meta name="description" content="Pigeon is a class-based concurrent scripting language. Smalltalk in a C library." />
+<link rel="icon" href="{{PREFIX}}pigeon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{PREFIX}}prism.css" />
+<style>
+  html,body{background:#262334;color:#f3eef9;margin:0}
+  noscript .fallback{max-width:42rem;margin:2rem auto;padding:0 1.2rem;font:17px/1.7 "IBM Plex Sans",sans-serif}
+</style>
+<script>
+window.__PIGEON__ = {{META}};
+</script>
+</head>
+<body>
+  <div id="app">
+    <noscript>
+      <div class="fallback">
+        <p><a href="{{PREFIX}}">Pigeon</a></p>
+        <h1>{{TITLE}}</h1>
+        {{HTML}}
+      </div>
+    </noscript>
+  </div>
+  <template id="page-html">{{HTML}}</template>
+  <script src="{{PREFIX}}prism.js" data-manual></script>
+  <script src="{{PREFIX}}site.js"></script>
+</body>
+</html>

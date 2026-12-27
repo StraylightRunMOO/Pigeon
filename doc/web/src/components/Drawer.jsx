@@ -1,5 +1,5 @@
 import { classes } from '../styles.js'
-import { NavBody } from './Sidebar.jsx'
+import { NavBody, ThemeSlot } from './Sidebar.jsx'
 
 export function Drawer({ open, onClose }) {
   return (
@@ -26,6 +26,7 @@ export function Drawer({ open, onClose }) {
           Close
         </button>
         <NavBody onNavigate={onClose} />
+        <ThemeSlot />
       </div>
     </>
   )

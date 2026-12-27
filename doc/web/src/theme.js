@@ -36,7 +36,7 @@ export const space = {
   page: '72rem',
   prose: '42rem',
   side: '16.5rem',
-  header: '3.5rem'
+  header: '3.15rem'
 }
 
 export const bp = {

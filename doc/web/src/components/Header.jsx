@@ -1,6 +1,6 @@
 import { classes } from '../styles.js'
 import { page, url } from '../nav.js'
-import { Logo, ThemeToggle } from './ThemeToggle.jsx'
+import { Logo } from './ThemeToggle.jsx'
 
 export function Header({ onMenu, menuOpen }) {
   const { prefix } = page()
@@ -26,7 +26,6 @@ export function Header({ onMenu, menuOpen }) {
       <a class={classes.headerLink} href="https://github.com/StraylightRunMOO/pigeon">
         GitHub
       </a>
-      <ThemeToggle className={classes.themeBtn} />
       <a class={classes.tryLink} href={url('try/')}>
         Try
       </a>

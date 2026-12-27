@@ -1,9 +1,9 @@
 import { prepare, layout, clearCache } from '@chenglou/pretext'
 
-const BODY_FONT = '16px "IBM Plex Sans"'
-const TITLE_FONT = '600 24.8px "IBM Plex Serif"'
-const BODY_LH = 26.4
-const TITLE_LH = 29.8
+const BODY_FONT = '15px "IBM Plex Sans"'
+const TITLE_FONT = '600 21.6px "IBM Plex Serif"'
+const BODY_LH = 23.25
+const TITLE_LH = 26
 const MOBILE = '(max-width: 860px)'
 
 function plain(html) {
@@ -29,9 +29,9 @@ export function measureLessonPx(title, bodyHtml, width, extraY) {
 export function capLessonPx(measured) {
   const header = document.querySelector('header')?.offsetHeight || 52
   const avail = window.innerHeight - header
-  const workMin = 220
-  const cap = Math.min(Math.floor(avail * 0.4), Math.max(120, avail - workMin))
-  return Math.max(96, Math.min(measured, cap))
+  const workMin = 320
+  const cap = Math.min(Math.floor(avail * 0.32), Math.max(96, avail - workMin))
+  return Math.max(88, Math.min(measured, cap))
 }
 
 export function isMobileSplit() {

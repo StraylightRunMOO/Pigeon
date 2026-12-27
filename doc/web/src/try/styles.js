@@ -77,13 +77,13 @@ export const { classes } = sheet({
   navBtn: {
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '0.88rem',
+    fontSize: 13,
     color: color.text,
     background: color.surface,
     border: `1px solid ${color.border}`,
     borderRadius: 2,
-    padding: '0.4em 0.75em',
-    minHeight: 36,
+    padding: '0.32em 0.7em',
+    minHeight: 32,
     flexShrink: 0,
     cursor: 'pointer',
     touchAction: 'manipulation',
@@ -94,22 +94,22 @@ export const { classes } = sheet({
   docsLink: {
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '0.88rem',
+    fontSize: 13,
     color: color.muted,
     [bp.md]: { display: 'none' }
   },
   themeBtn: {
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '0.88rem',
-    color: color.text,
-    background: color.surface,
+    fontSize: 12,
+    color: color.faint,
+    background: 'transparent',
     border: `1px solid ${color.border}`,
-    padding: '0.35em 0.7em',
+    padding: '0.28em 0.55em',
     borderRadius: 2,
     cursor: 'pointer',
     touchAction: 'manipulation',
-    minHeight: 36,
+    minHeight: 32,
     flexShrink: 0,
     '&:hover': { borderColor: color.ice, color: color.ice }
   },
@@ -139,14 +139,14 @@ export const { classes } = sheet({
   lessonTitle: {
     fontFamily: font.head,
     fontWeight: 700,
-    fontSize: '1.55rem',
+    fontSize: '1.35rem',
     lineHeight: 1.2,
     letterSpacing: '-0.01em',
-    margin: '0 0 0.7rem'
+    margin: '0 0 0.4rem'
   },
   lessonBody: {
-    fontSize: 16,
-    lineHeight: 1.65,
+    fontSize: 15,
+    lineHeight: 1.55,
     color: color.text,
     '& p': { margin: '0 0 0.8em' },
     '& code': {
@@ -160,33 +160,34 @@ export const { classes } = sheet({
   },
   work: {
     display: 'grid',
-    gridTemplateRows: 'auto minmax(12rem, 1fr) auto minmax(7rem, 28%)',
+    gridTemplateRows: 'auto minmax(0, 1fr) auto minmax(3.5rem, 18%)',
     minHeight: 0,
     background: color.bg,
     [bp.md]: {
       gridColumn: 1,
       gridRow: 3,
-      gridTemplateRows: 'auto minmax(5rem, 1fr) auto minmax(3.6rem, 30%)'
+      gridTemplateRows: 'auto minmax(0, 1fr) auto minmax(3.2rem, 22%)'
     }
   },
   toolbar: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.6rem',
-    padding: '0.55rem 0.9rem',
+    gap: '0.5rem',
+    padding: '0.4rem 0.75rem',
     borderBottom: `1px solid ${color.border}`,
-    background: color.surface
+    background: color.surface,
+    minHeight: 0
   },
   run: {
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '0.9rem',
+    fontSize: 13,
     color: color.onAccent,
     background: color.accent,
     border: `1px solid ${color.accent}`,
     borderRadius: 2,
-    padding: '0.45em 1em',
-    minHeight: 40,
+    padding: '0.32em 0.85em',
+    minHeight: 32,
     cursor: 'pointer',
     touchAction: 'manipulation',
     '&:hover': { background: color.ice, borderColor: color.ice },
@@ -196,12 +197,13 @@ export const { classes } = sheet({
   share: {
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '0.88rem',
+    fontSize: 13,
     color: color.ice,
     background: 'transparent',
     border: `1px solid ${color.border}`,
     borderRadius: 2,
-    padding: '0.35em 0.8em',
+    padding: '0.28em 0.7em',
+    minHeight: 32,
     cursor: 'pointer',
     '&:hover': { borderColor: color.ice }
   },
@@ -218,16 +220,30 @@ export const { classes } = sheet({
     color: color.lavender
   },
   statusErr: { color: color.error, fontWeight: 500 },
+  editorPane: {
+    minHeight: 0,
+    height: '100%',
+    overflow: 'hidden',
+    position: 'relative',
+    '& .codejar-wrap': {
+      height: '100%',
+      minHeight: 0,
+      maxHeight: '100%',
+      overflow: 'hidden'
+    }
+  },
   editor: {
+    height: '100%',
     minHeight: 0,
     overflow: 'auto',
     fontFamily: font.code,
-    fontSize: 14,
-    lineHeight: 1.5,
+    fontSize: 13,
+    lineHeight: 1.45,
     background: color.code,
     color: color.text,
-    padding: '0.9rem 1rem',
-    tabSize: 2
+    padding: '0.7rem 0.85rem',
+    tabSize: 2,
+    boxSizing: 'border-box'
   },
   outLabel: {
     fontFamily: font.code,
@@ -241,12 +257,12 @@ export const { classes } = sheet({
   },
   output: {
     margin: 0,
-    padding: '0.5rem 1rem 1rem',
+    padding: '0.4rem 0.85rem 0.75rem',
     background: color.dark,
     color: color.pink,
     fontFamily: font.code,
-    fontSize: 13,
-    lineHeight: 1.45,
+    fontSize: 12,
+    lineHeight: 1.4,
     overflow: 'auto',
     whiteSpace: 'pre-wrap',
     minHeight: 0

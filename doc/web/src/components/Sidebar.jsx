@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { classes } from '../styles.js'
 import { NAV, extraNav, isCurrent, url } from '../nav.js'
+import { ThemeToggle } from './ThemeToggle.jsx'
 
 function match(item, q) {
   if (!q) return true
@@ -71,10 +72,20 @@ export function NavBody({ onNavigate }) {
   )
 }
 
+export function ThemeSlot() {
+  return (
+    <div class={classes.themeSlot}>
+      <div class={classes.kicker}>Appearance</div>
+      <ThemeToggle className={classes.themeBtn} />
+    </div>
+  )
+}
+
 export function Sidebar() {
   return (
     <nav class={classes.side} aria-label="Documentation">
       <NavBody />
+      <ThemeSlot />
     </nav>
   )
 }

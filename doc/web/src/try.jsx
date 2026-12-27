@@ -204,7 +204,6 @@ function TryApp() {
         >
           Next
         </button>
-        <ThemeToggle className={classes.themeBtn} />
         <a class={classes.docsLink} href={`${PREFIX}`}>
           Docs
         </a>
@@ -231,12 +230,15 @@ function TryApp() {
           <span class={`${classes.status}${error ? ' ' + classes.statusErr : ''}`}>
             {status}
           </span>
+          <ThemeToggle className={classes.themeBtn} />
         </div>
-        <div
-          id="try-code"
-          ref={editor}
-          class={`${classes.editor} language-lua`}
-        />
+        <div class={classes.editorPane}>
+          <div
+            id="try-code"
+            ref={editor}
+            class={`${classes.editor} language-lua`}
+          />
+        </div>
         <div class={classes.outLabel}>Output</div>
         <pre class={classes.output} ref={output} id="try-output" />
       </div>

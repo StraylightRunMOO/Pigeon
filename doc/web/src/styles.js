@@ -9,8 +9,8 @@ export const { classes } = sheet({
       background: color.bg,
       color: color.text,
       fontFamily: font.body,
-      fontSize: 17,
-      lineHeight: 1.7,
+      fontSize: 16,
+      lineHeight: 1.6,
       WebkitTextSizeAdjust: '100%',
       textSizeAdjust: '100%',
       scrollPaddingTop: `calc(${space.header} + 0.6rem)`
@@ -35,37 +35,37 @@ export const { classes } = sheet({
     'main h1, .article h1, #content h1': {
       fontFamily: font.head,
       fontWeight: 600,
-      fontSize: '2.15rem',
-      lineHeight: 1.22,
+      fontSize: '2.05rem',
+      lineHeight: 1.2,
       letterSpacing: '-0.015em',
       color: color.text,
-      margin: '0 0 0.7em'
+      margin: '0 0 0.4em'
     },
     'main h2, .article h2, #content h2': {
       fontFamily: font.head,
       fontWeight: 600,
-      fontSize: '1.48rem',
-      lineHeight: 1.28,
+      fontSize: '1.4rem',
+      lineHeight: 1.25,
       letterSpacing: '-0.01em',
       color: color.text,
-      margin: '1.8em 0 0.55em',
-      paddingTop: '0.2em'
+      margin: '1.55em 0 0.32em',
+      paddingTop: '0.15em'
     },
     'main h3, .article h3, #content h3': {
       fontFamily: font.head,
       fontWeight: 600,
-      fontSize: '1.12rem',
-      lineHeight: 1.3,
+      fontSize: '1.08rem',
+      lineHeight: 1.28,
       color: color.lavender,
-      margin: '1.45em 0 0.4em'
+      margin: '1.2em 0 0.22em'
     },
     'main p, .article p, #content p': {
-      margin: '0 0 1.05em',
+      margin: '0 0 0.9em',
       maxWidth: space.prose
     },
     '#content > div > p:first-of-type': {
-      fontSize: '1.08rem',
-      lineHeight: 1.65,
+      fontSize: '1em',
+      lineHeight: 1.6,
       color: color.text
     },
     'main ul, main ol, #content ul, #content ol': {
@@ -88,11 +88,11 @@ export const { classes } = sheet({
     },
     code: {
       fontFamily: font.code,
-      fontSize: '0.84em',
+      fontSize: '0.875em',
       background: color.code,
       color: color.ice,
-      padding: '0.12em 0.38em',
-      borderRadius: 4
+      padding: '0.08em 0.32em',
+      borderRadius: 3
     },
     'h1 code, h2 code, h3 code': {
       fontSize: '0.86em',
@@ -103,17 +103,17 @@ export const { classes } = sheet({
     pre: {
       background: color.code,
       border: `1px solid ${color.border}`,
-      borderRadius: 8,
-      padding: '1em 1.1em',
+      borderRadius: 6,
+      padding: '0.85em 0.95em',
       overflow: 'auto',
-      margin: '0 0 1.3em',
-      lineHeight: 1.55,
-      fontSize: 14
+      margin: '0 0 1.1em',
+      lineHeight: 1.5,
+      fontSize: 13
     },
     'pre code': {
       background: 'none',
       padding: 0,
-      fontSize: '0.92rem',
+      fontSize: 13,
       color: color.text
     },
     'span.output': { color: color.pink, fontStyle: 'italic' },
@@ -123,7 +123,7 @@ export const { classes } = sheet({
       maxWidth: '48rem',
       borderCollapse: 'collapse',
       margin: '0 0 1.4em',
-      fontSize: '0.92rem',
+      fontSize: '0.88rem',
       display: 'block',
       overflowX: 'auto',
       WebkitOverflowScrolling: 'touch'
@@ -184,12 +184,15 @@ export const { classes } = sheet({
     'p.cta a': {
       fontFamily: font.head,
       fontWeight: 600,
-      fontSize: '0.95rem',
+      fontSize: 14,
       color: color.text,
       background: color.surface,
       border: `1px solid ${color.border}`,
       borderRadius: 2,
-      padding: '0.5em 1.05em',
+      padding: '0.42em 0.9em',
+      minHeight: 36,
+      display: 'inline-flex',
+      alignItems: 'center',
       textDecoration: 'none',
       '&:hover': {
         color: color.onAccent,
@@ -210,7 +213,10 @@ export const { classes } = sheet({
   },
   '@media (max-width: 860px)': {
     '@global': {
-      html: { fontSize: 16 }
+      html: { fontSize: 15 },
+      'main h1, .article h1, #content h1': { fontSize: '1.85rem' },
+      'main h2, .article h2, #content h2': { fontSize: '1.28rem' },
+      'main h3, .article h3, #content h3': { fontSize: '1.02rem' }
     }
   },
   skip: {
@@ -269,22 +275,28 @@ export const { classes } = sheet({
   headerLink: {
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '0.92rem',
+    fontSize: 13,
     color: color.text,
-    padding: '0.35em 0.7em',
+    padding: '0.32em 0.65em',
     borderRadius: 2,
+    minHeight: 32,
+    display: 'inline-flex',
+    alignItems: 'center',
     '&:hover': { color: color.pink, textDecoration: 'none', background: color.surface },
     [bp.sm]: { display: 'none' }
   },
   tryLink: {
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '0.92rem',
+    fontSize: 13,
     color: color.onAccent,
     background: color.accent,
     border: `1px solid ${color.accent}`,
-    padding: '0.38em 0.9em',
+    padding: '0.32em 0.8em',
     borderRadius: 2,
+    minHeight: 32,
+    display: 'inline-flex',
+    alignItems: 'center',
     '&:hover': {
       color: color.onAccent,
       background: color.ice,
@@ -295,7 +307,7 @@ export const { classes } = sheet({
   themeBtn: {
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '0.92rem',
+    fontSize: 13,
     color: color.text,
     background: color.surface,
     border: `1px solid ${color.border}`,
@@ -304,6 +316,7 @@ export const { classes } = sheet({
     cursor: 'pointer',
     touchAction: 'manipulation',
     minHeight: 36,
+    width: '100%',
     '&:hover': { borderColor: color.ice, color: color.ice }
   },
   burger: {
@@ -311,8 +324,8 @@ export const { classes } = sheet({
     border: `1px solid ${color.border}`,
     background: color.surface,
     color: color.text,
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     borderRadius: 2,
     cursor: 'pointer',
     alignItems: 'center',
@@ -333,15 +346,30 @@ export const { classes } = sheet({
     gridRow: 1,
     borderRight: `1px solid ${color.border}`,
     background: color.dark,
-    padding: '1.25rem 0 2.5rem',
-    overflowY: 'auto',
+    padding: '1.1rem 0 0',
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden',
     position: 'sticky',
     top: space.header,
     height: `calc(100vh - ${space.header})`,
     [bp.md]: { display: 'none' }
   },
   sideInner: {
-    padding: '0 1rem 0 1.15rem'
+    padding: '0 1rem 1rem 1.15rem',
+    flex: 1,
+    minHeight: 0,
+    overflowY: 'auto'
+  },
+  themeSlot: {
+    flexShrink: 0,
+    padding: '0.75rem 1.15rem calc(0.85rem + env(safe-area-inset-bottom))',
+    borderTop: `1px solid ${color.border}`,
+    background: color.dark,
+    '& $kicker': {
+      margin: '0 0 0.35em',
+      padding: 0
+    }
   },
   kicker: {
     fontFamily: font.head,
@@ -374,7 +402,7 @@ export const { classes } = sheet({
     borderRadius: 8,
     padding: '0.55em 0.7em',
     fontFamily: font.body,
-    fontSize: 15,
+    fontSize: 14,
     lineHeight: 1.3,
     '&:focus': {
       outline: `2px solid ${color.ice}`,
@@ -393,9 +421,9 @@ export const { classes } = sheet({
     padding: '0.42em 0.5em',
     borderRadius: 6,
     color: color.muted,
-    fontSize: '0.95rem',
+    fontSize: 14,
     lineHeight: 1.4,
-    minHeight: 36,
+    minHeight: 34,
     '&:hover': { color: color.link, textDecoration: 'none', background: color.surface }
   },
   sideLinkOn: {
@@ -407,9 +435,9 @@ export const { classes } = sheet({
     gridColumn: 2,
     gridRow: 1,
     minWidth: 0,
-    padding: '2rem 2.2rem 4rem',
+    padding: '1.6rem 2rem 3.5rem',
     [bp.md]: { gridColumn: 1 },
-    [bp.sm]: { padding: '1.4rem 1.1rem 3rem' }
+    [bp.sm]: { padding: '1.15rem 1rem 2.6rem' }
   },
   crumb: {
     fontFamily: font.body,
@@ -477,8 +505,10 @@ export const { classes } = sheet({
     zIndex: 60,
     transform: 'translateX(-105%)',
     transition: 'transform 0.2s ease',
-    overflowY: 'auto',
-    padding: '4.4rem 0 calc(2rem + env(safe-area-inset-bottom))',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+    padding: '4.2rem 0 0',
     boxShadow: '8px 0 32px rgba(0,0,0,0.35)',
     '@media (prefers-reduced-motion: reduce)': {
       transition: 'none'
@@ -499,7 +529,7 @@ export const { classes } = sheet({
     border: `1px solid ${color.border}`,
     borderRadius: 2,
     padding: '0.4em 0.75em',
-    minHeight: 40,
+    minHeight: 36,
     cursor: 'pointer',
     touchAction: 'manipulation',
     '&:hover': { color: color.text }
@@ -525,10 +555,10 @@ export const { classes } = sheet({
     color: color.text,
     fontFamily: font.head,
     fontWeight: 600,
-    fontSize: '1.05rem',
+    fontSize: '0.98rem',
     letterSpacing: '-0.01em',
     textDecoration: 'none',
-    minHeight: 64,
+    minHeight: 56,
     '&:hover': {
       color: color.link,
       borderColor: color.ice,

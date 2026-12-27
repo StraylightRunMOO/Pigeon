@@ -1,8 +1,9 @@
-## Pigeon is a small, fast, class-based concurrent scripting language
+# Pigeon
 
-Pigeon is a small, fast, class-based concurrent scripting language — think
-Smalltalk in a Lua-sized package, with fibers for concurrency and a familiar,
-modern [syntax][syntax]. The public name, C API, and CLI are Pigeon 0.5.
+Pigeon is a small, fast, class-based concurrent scripting language. Think
+Smalltalk in a Lua-sized package: a one-pass compiler, a stack VM you can
+read, fibers for concurrency, and syntax that does not need a committee.
+The public name, the C API, and the CLI are Pigeon 0.5.
 
 ```dart
 System.print("Hello, world!")
@@ -20,48 +21,46 @@ var adjectives = Fiber.new {
 while (!adjectives.isDone) System.print(adjectives.call())
 ```
 
- *  **Pigeon is small.** The VM is a compact, readable C11 bytecode interpreter.
- *  **Pigeon is fast.** A single-pass compiler, NaN-tagged values, numeric
-    opcodes, and a monomorphic call cache keep it competitive with other
-    dynamic languages.
- *  **Pigeon is class-based.** [Classes][] sit at the center of the object model.
- *  **Pigeon is concurrent.** Lightweight [fibers][] are core to execution.
- *  **Pigeon is a scripting language.** Embed it with [pigeon.h][embedding].
+ *  **Small.** The VM is a compact C11 bytecode interpreter. Bring a lunch.
+ *  **Fast.** Single-pass compiler, NaN-tagged values, numeric opcodes, and a
+    monomorphic call cache. The usual tricks, applied where they earn rent.
+ *  **Class-based.** [Classes][] are the object model, not a costume.
+ *  **Concurrent.** Lightweight [fibers][] are how work gets scheduled. They
+    live in the language.
+ *  **A scripting language.** You embed it. The header is [pigeon.h][embedding].
 
-See [LICENSE](LICENSE) and [AUTHORS](AUTHORS) for copyright and contributors.
-
-## Quick Start
+## Quick start
 
 ### Building
 
-CMake 3.15+, a C11 compiler, and (on Linux) `liburing`.
+CMake 3.15, a C11 compiler, and on Linux `liburing`. Sibling checkouts of
+Memento, Suspenders, and swizz.h are used when they sit next door; otherwise
+CMake fetches them.
 
-```bash
+```sh
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j$(nproc)
 ```
 
-This creates:
+You get:
+
 - `build/lib/libpigeon.a` — static library
 - `build/lib/libpigeon.so` — shared library (Unix)
-- `build/bin/pigeon` — CLI (REPL, or run a file)
-- `build/bin/pigeon_test` — language / API test harness
+- `build/bin/pigeon` — CLI: a REPL, or a file
+- `build/bin/pigeon_test` — language and API harness
 
-See [BUILD.md](BUILD.md) for options (`PIGEON_NAN_TAGGING`, sibling Memento /
-Suspenders trees, etc.).
+[BUILD.md](BUILD.md) has the knobs (`PIGEON_NAN_TAGGING`, local dep paths, and
+the rest).
 
 ### Running
 
-```bash
-# Interactive REPL
-./build/bin/pigeon
-
-# Run a source file
+```sh
+./build/bin/pigeon                    # REPL
 ./build/bin/pigeon example/hello.pg
-
-# Version
 ./build/bin/pigeon --version
 ```
+
+Scripts use `.pg`. The REPL is for poking at the language. It is not an IDE.
 
 ### Embedding
 
@@ -76,13 +75,37 @@ int main(void) {
 }
 ```
 
+One VM, no process-global interpreter state. Create it, run code, free it.
+The host still owns the process.
+
 ### Testing
 
-```bash
+```sh
 python3 util/test.py
 python3 util/test.py language
 python3 util/test.py core
 ```
+
+The runner looks for `pigeon_test` under `build/bin/` or `build-rel/bin/`.
+If the binary is missing, you skipped the build.
+
+## Where to look next
+
+- [Syntax](doc/site/syntax.markdown)
+- [Classes](doc/site/classes.markdown)
+- [Concurrency](doc/site/concurrency.markdown)
+- [Embedding](doc/site/embedding/)
+- [BUILD.md](BUILD.md)
+- [AUTHORS](AUTHORS)
+
+The pages under `doc/site/` are the language docs. The headers are the C API.
+Comments in `pigeon.h` beat a tour of the VM if you only need to embed.
+
+## License
+
+Pigeon is MIT. See [LICENSE](LICENSE). Keep the notice with redistributed
+copies; the code is more useful when nobody has to guess what they are
+allowed to do with it.
 
 [syntax]: doc/site/syntax.markdown
 [classes]: doc/site/classes.markdown

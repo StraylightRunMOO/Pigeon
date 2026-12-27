@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="doc/site/static/pigeon.svg" width="280" alt="Pigeon">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/pigeon-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset=".github/images/pigeon-light.png">
+  <img src=".github/images/pigeon-light.png" width="480" alt="Pigeon">
+</picture>
 </p>
 
 # Pigeon

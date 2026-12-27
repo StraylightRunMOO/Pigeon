@@ -1,93 +1,102 @@
 ^title Performance
 
-Historical loft records from this VM's Wren days. Not a current timing
-sheet. Reproduce work from
-[`test/benchmark/`](https://github.com/StraylightRunMOO/pigeon/tree/master/test/benchmark).
+Current timing sheet, 2026-12-27. ARM Cortex-A78AE, 6 cores @ 1.728 GHz,
+Linux 5.15.148-tegra, Clang 22.1.3 `-O2 -DNDEBUG`. Pigeon 0.5 (`daf0b96`)
+against Wren main (`99d2f0b`), Lua 5.4.4, LuaJIT 2.1.0-beta3 with the JIT
+**off**, CPython 3.10.12, Ruby 3.0.2. Ten runs, best time kept.
+
+This kernel is below suspenders' 5.19 io_uring threshold. Language benches
+do not use the host scheduler; still, regenerate on a typical x86_64 Linux
+≥ 5.19 box before quoting these as the garden-variety numbers.
 
 Pigeon adds numeric opcodes for `+ - * /` and comparisons, and a
-monomorphic `CALL_*` cache. Those are not in the bars below.
+monomorphic `CALL_*` cache. Those are in the bars below. Reproduce from
+[`test/benchmark/`](https://github.com/StraylightRunMOO/pigeon/tree/master/test/benchmark)
+or smaug-modernized `bench/run_vm_compare.py`.
 
-**Shorter bars are better.** Ten runs, best time kept.
+**Shorter bars are better.** LuaJIT with the JIT *on* is a different
+bucket and is omitted from the charts.
 
 <h3>Method Call</h3>
 <table class="chart">
   <tr>
-    <th>pigeon</th><td><div class="chart-bar pigeon" style="width: 14%;">0.12s&nbsp;</div></td>
+    <th>pigeon</th><td><div class="chart-bar pigeon" style="width: 20%;">0.20s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>luajit (-joff)</th><td><div class="chart-bar" style="width: 18%;">0.16s&nbsp;</div></td>
+    <th>wren</th><td><div class="chart-bar" style="width: 22%;">0.23s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>ruby</th><td><div class="chart-bar" style="width: 23%;">0.20s&nbsp;</div></td>
+    <th>luajit (-joff)</th><td><div class="chart-bar" style="width: 30%;">0.31s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>lua</th><td><div class="chart-bar" style="width: 41%;">0.35s&nbsp;</div></td>
+    <th>ruby</th><td><div class="chart-bar" style="width: 30%;">0.31s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>python3</th><td><div class="chart-bar" style="width: 91%;">0.78s&nbsp;</div></td>
+    <th>lua</th><td><div class="chart-bar" style="width: 36%;">0.36s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>python</th><td><div class="chart-bar" style="width: 100%;">0.85s&nbsp;</div></td>
+    <th>python3</th><td><div class="chart-bar" style="width: 100%;">1.02s&nbsp;</div></td>
   </tr>
 </table>
 <h3>DeltaBlue</h3>
 <table class="chart">
   <tr>
-    <th>pigeon</th><td><div class="chart-bar pigeon" style="width: 22%;">0.13s&nbsp;</div></td>
+    <th>pigeon</th><td><div class="chart-bar pigeon" style="width: 31%;">0.20s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>python3</th><td><div class="chart-bar" style="width: 83%;">0.48s&nbsp;</div></td>
+    <th>wren</th><td><div class="chart-bar" style="width: 36%;">0.23s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>python</th><td><div class="chart-bar" style="width: 100%;">0.57s&nbsp;</div></td>
+    <th>python3</th><td><div class="chart-bar" style="width: 100%;">0.63s&nbsp;</div></td>
   </tr>
 </table>
 <h3>Binary Trees</h3>
 <table class="chart">
   <tr>
-    <th>luajit (-joff)</th><td><div class="chart-bar" style="width: 20%;">0.11s&nbsp;</div></td>
+    <th>luajit (-joff)</th><td><div class="chart-bar" style="width: 38%;">0.22s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>pigeon</th><td><div class="chart-bar pigeon" style="width: 41%;">0.22s&nbsp;</div></td>
+    <th>pigeon</th><td><div class="chart-bar pigeon" style="width: 49%;">0.28s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>ruby</th><td><div class="chart-bar" style="width: 46%;">0.24s&nbsp;</div></td>
+    <th>ruby</th><td><div class="chart-bar" style="width: 51%;">0.30s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>python</th><td><div class="chart-bar" style="width: 71%;">0.37s&nbsp;</div></td>
+    <th>wren</th><td><div class="chart-bar" style="width: 67%;">0.39s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>python3</th><td><div class="chart-bar" style="width: 73%;">0.38s&nbsp;</div></td>
+    <th>lua</th><td><div class="chart-bar" style="width: 67%;">0.39s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>lua</th><td><div class="chart-bar" style="width: 100%;">0.52s&nbsp;</div></td>
+    <th>python3</th><td><div class="chart-bar" style="width: 100%;">0.58s&nbsp;</div></td>
   </tr>
 </table>
 <h3>Recursive Fibonacci</h3>
 <table class="chart">
   <tr>
-    <th>luajit (-joff)</th><td><div class="chart-bar" style="width: 17%;">0.10s&nbsp;</div></td>
+    <th>luajit (-joff)</th><td><div class="chart-bar" style="width: 25%;">0.20s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>pigeon</th><td><div class="chart-bar pigeon" style="width: 35%;">0.20s&nbsp;</div></td>
+    <th>lua</th><td><div class="chart-bar" style="width: 35%;">0.27s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>ruby</th><td><div class="chart-bar" style="width: 39%;">0.22s&nbsp;</div></td>
+    <th>ruby</th><td><div class="chart-bar" style="width: 39%;">0.30s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>lua</th><td><div class="chart-bar" style="width: 49%;">0.28s&nbsp;</div></td>
+    <th>pigeon</th><td><div class="chart-bar pigeon" style="width: 39%;">0.30s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>python</th><td><div class="chart-bar" style="width: 90%;">0.51s&nbsp;</div></td>
+    <th>wren</th><td><div class="chart-bar" style="width: 58%;">0.45s&nbsp;</div></td>
   </tr>
   <tr>
-    <th>python3</th><td><div class="chart-bar" style="width: 100%;">0.57s&nbsp;</div></td>
+    <th>python3</th><td><div class="chart-bar" style="width: 100%;">0.77s&nbsp;</div></td>
   </tr>
 </table>
 
-The historical measurements were made on a MacBook Pro 2.3 GHz Intel Core i7
-with 16 GB of 1,600 MHz DDR3 RAM, against Lua 5.2.3, LuaJIT 2.0.2, Python 2.7.5,
-Python 3.3.4, and Ruby 2.0.0p247. LuaJIT was run with its JIT disabled.
+Pigeon is 1.13× Wren on method_call, 1.18× on DeltaBlue, 1.36× on binary
+trees, 1.48× on fib. Numeric maps still belong to Lua. Full tables,
+LuaJIT-with-JIT, API call benches, and the smaug core loop numbers live
+in smaug-modernized `docs/BENCHMARKS.md`.
 
 ## Why is Pigeon fast?
 

@@ -356,10 +356,12 @@ There is no second compiler. What you want to know about an opcode is in
 `PIGEON_DEBUG_DUMP_COMPILED_CODE`; trace one with
 `PIGEON_DEBUG_TRACE_INSTRUCTIONS`.
 
-Homing times — the old method-call and DeltaBlue charts — live in
-[`doc/site/performance.markdown`](doc/site/performance.markdown). They are
-historical loft records, not a current timing sheet. Reproduce work from
-[`test/benchmark/`](test/benchmark/).
+Homing times — method-call, DeltaBlue, binary trees, fib, against current
+Wren — live in
+[`doc/site/performance.markdown`](doc/site/performance.markdown).
+That sheet is 2026-12-27 on ARM Cortex-A78AE / Clang 22 `-O2`. Reproduce
+from [`test/benchmark/`](test/benchmark/) or smaug-modernized
+`bench/run_vm_compare.py`.
 
 ---
 

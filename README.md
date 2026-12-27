@@ -1,9 +1,12 @@
+<p align="center">
+  <img src="doc/site/static/pigeon.svg" width="280" alt="Pigeon">
+</p>
+
 # Pigeon
 
-Pigeon is a small, fast, class-based concurrent scripting language. Think
-Smalltalk in a Lua-sized package: a one-pass compiler, a stack VM you can
-read, fibers for concurrency, and syntax that does not need a committee.
-The public name, the C API, and the CLI are Pigeon 0.5.
+**A small, class-based concurrent scripting language.** One-pass compiler, stack
+VM, fibers in the language, C11 you can read. Think Smalltalk in a Lua-sized
+package. The public name, the C API, and the CLI are Pigeon 0.5.
 
 ```dart
 System.print("Hello, world!")
@@ -21,93 +24,373 @@ var adjectives = Fiber.new {
 while (!adjectives.isDone) System.print(adjectives.call())
 ```
 
- *  **Small.** The VM is a compact C11 bytecode interpreter. Bring a lunch.
- *  **Fast.** Single-pass compiler, NaN-tagged values, numeric opcodes, and a
-    monomorphic call cache. The usual tricks, applied where they earn rent.
- *  **Class-based.** [Classes][] are the object model, not a costume.
- *  **Concurrent.** Lightweight [fibers][] are how work gets scheduled. They
-    live in the language.
- *  **A scripting language.** You embed it. The header is [pigeon.h][embedding].
+That is a complete program. `./build/bin/pigeon example/hello.pg` prints a
+greeting and returns. There is no project file, no package manifest, and no
+runtime to install besides the binary you just built.
 
-## Quick start
+The honest way to evaluate a language is the way you would evaluate a bird:
+what it can do, what it costs to keep, and where it will not fly. Here are
+the answers, in that order.
 
-### Building
+---
 
-CMake 3.15, a C11 compiler, and on Linux `liburing`. Sibling checkouts of
-Memento, Suspenders, and swizz.h are used when they sit next door; otherwise
-CMake fetches them.
+## What it does
+
+- **A real object model.** [Classes](doc/site/classes.markdown) are how you
+  build things. Fields are `_private`. Inheritance, `super`, operators as
+  methods. Not a costume worn over a prototype chain.
+- **Fibers, not threads.** Lightweight [coroutines](doc/site/concurrency.markdown)
+  are how work gets scheduled. `Fiber.new`, `call`, `yield`. They live in the
+  language. OS threads are still your problem.
+- **A compiler you can watch.** Lexer, parser, and bytecode in one pass. No
+  AST to museum. Numeric `+ - * /` and comparisons get their own opcodes with
+  a Num/Num fast path; everything else is a method call. Monomorphic inline
+  cache on `CALL_*`.
+- **A C API that stays small.** One `PigeonVM`, slots, handles, foreign
+  classes. Create it, run code, free it. No process-global interpreter
+  state. The header is [`pigeon.h`](src/include/pigeon.h).
+- **A standard library with import paths.** `fs`, `io`, `os`, `time`, `math`,
+  `math/random`, `strings`, `strconv`, `meta`, `meta/reflection`,
+  `encoding/json`. Lowercase modules, PascalCase types. See the
+  [table](#standard-library) below.
+
+## What it costs
+
+- **C11, CMake 3.15, and on Linux `liburing`.** Memento, Suspenders, and
+  swizz.h are fetched by tag if they are not sitting in a sibling directory.
+  There is no other required dependency.
+- **A single-pass compiler.** It is fast to compile and honest about what it
+  will not do. There is no optimizer, no type checker, no tracing JIT. What
+  you write is close to what the VM runs.
+- **NaN tagging by default.** Values are a tagged double. Turn it off with
+  `-DPIGEON_NAN_TAGGING=OFF` if you are debugging the object representation
+  or targeting something that dislikes the trick.
+- **You own the process.** The VM does not daemonize, sandbox, or pretend to
+  be an operating system. Embedders wire `writeFn`, `errorFn`, module loaders,
+  and foreign methods. The CLI is a thin host around the same API.
+
+## Where it will not fly
+
+If the job is "the fastest possible dynamic language on this machine, JIT
+warmed for years," that sky belongs to LuaJIT and friends. We are not here
+to outfly the falcons at the loft door.
+
+The case for Pigeon is different: you want a class-based language you can
+*read, embed, and keep in-tree* — a scripting layer whose VM fits in a
+lunch, whose fibers are the concurrency story, whose C API does not require
+a theology degree. That is the trade-off, and we make it openly.
+
+Version is 0.5. The embed ABI is the public API in `pigeon.h`. Treat it as
+young. There is no package manager. Scripts are `.pg` files you point the
+CLI at, or strings you hand to `pigeonInterpret`.
+
+---
+
+## What's new in 0.5.0
+
+- **The name is Pigeon.** C API `pigeon.h`, CMake package `Pigeon`, CLI
+  `pigeon`, tests `pigeon_test`. Scripts are `.pg`. The compatibility shims
+  are gone; embedders use the Pigeon names.
+- **`fn`.** Anonymous functions are `fn (a, b) { a + b }`. `Fn.new` is
+  history. Zero-arg methods drop the parens (`obj.method`). Closures are
+  callable with `f()`.
+- **`0` is falsy.** `0 || "default"` yields `"default"`. Empty lists and
+  maps stay truthy.
+- **Object numbers.** `#123` is a host hook: the `objectNumberFn` callback
+  fills slot 0, and the VM stores that value in the constant pool.
+- **Numeric opcodes and a call cache.** Infix arithmetic and comparisons
+  take a Num fast path. `CALL_*` remembers the last class that landed.
+- **CMake, Memento, Suspenders, swizz.h.** Premake is gone. Allocation and
+  host coroutines come from the sibling libraries. Symbol lookup is a
+  SIMD hash table.
+
+---
+
+## Getting started
+
+### Requirements
+
+- CMake ≥ 3.15 and a C11 compiler
+- Linux, macOS, or Windows; Linux also wants `liburing` (`liburing-dev`)
+- Optional sibling checkouts: `../memento`, `../suspenders.h`, `../swizz.h`.
+  Absent those, CMake fetches
+  [Memento](https://github.com/StraylightRunMOO/memento) `v3.1.1`,
+  [suspenders.h](https://github.com/StraylightRunMOO/suspenders.h) `v1.2.2`,
+  and [swizz.h](https://github.com/StraylightRunMOO/swizz.h) `v1.1.3`
+
+### Build
 
 ```sh
+git clone https://github.com/StraylightRunMOO/pigeon.git
+cd pigeon
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j$(nproc)
 ```
 
 You get:
 
-- `build/lib/libpigeon.a` — static library
-- `build/lib/libpigeon.so` — shared library (Unix)
-- `build/bin/pigeon` — CLI: a REPL, or a file
-- `build/bin/pigeon_test` — language and API harness
+| Path | What it is |
+|---|---|
+| `build/lib/libpigeon.a` | static library |
+| `build/lib/libpigeon.so` | shared library (Unix) |
+| `build/bin/pigeon` | CLI: a REPL, or a file |
+| `build/bin/pigeon_test` | language and API harness |
 
-[BUILD.md](BUILD.md) has the knobs (`PIGEON_NAN_TAGGING`, local dep paths, and
-the rest).
-
-### Running
+Then:
 
 ```sh
-./build/bin/pigeon                    # REPL
 ./build/bin/pigeon example/hello.pg
-./build/bin/pigeon --version
+./build/bin/pigeon                    # REPL
+python3 util/test.py                  # the suite
 ```
 
-Scripts use `.pg`. The REPL is for poking at the language. It is not an IDE.
+`example/hello.pg` prints `Hello, world!`. If you see that, the bird left
+the loft. The REPL is for poking at the language. It is not an IDE.
 
-### Embedding
+Scripts use `.pg`. The runner looks for `pigeon_test` under `build/bin/` or
+`build-rel/bin/`. If the binary is missing, you skipped the build.
+
+A library-only tree:
+
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
+cmake --build build -j$(nproc)
+```
+
+### Use it from CMake
+
+```cmake
+find_package(Pigeon REQUIRED)
+target_link_libraries(my_app PRIVATE Pigeon::pigeon)
+```
+
+Or from a checkout, add the include path and link `libpigeon`.
+[BUILD.md](BUILD.md) has the knobs, install layout, and Windows generators.
+
+---
+
+## The language in five minutes
+
+Classes, methods, and fields:
+
+```dart
+class Bird {
+  construct new(name) {
+    _name = name
+  }
+
+  name { _name }
+
+  speak() {
+    System.print("%(_name) coos")
+  }
+}
+
+class Homing is Bird {
+  speak() {
+    System.print("%(name) finds its way home")
+  }
+}
+
+Homing.new("Ada").speak
+```
+
+Functions, sugar, and truth:
+
+```dart
+var add = fn (a, b) { a + b }
+var answer = fn { 42 }
+
+System.print(add.call(2, 3))   // 5
+System.print(answer())         // 42, same as answer.call()
+System.print(0 || "loft")      // loft — 0 is falsy
+```
+
+Fibers:
+
+```dart
+var n = Fiber.new {
+  Fiber.yield(1)
+  Fiber.yield(2)
+}
+System.print(n.call())   // 1
+System.print(n.call())   // 2
+```
+
+Modules:
+
+```dart
+import "fs" for File
+import "encoding/json" for Json
+
+File.write("out.json", Json.encode({"ok": true}))
+```
+
+The rest of the grammar lives under [`doc/site/`](doc/site/syntax.markdown).
+[Syntax](doc/site/syntax.markdown), [values](doc/site/values.markdown),
+[control flow](doc/site/control-flow.markdown),
+[functions](doc/site/functions.markdown),
+[errors](doc/site/error-handling.markdown),
+[modularity](doc/site/modularity.markdown).
+
+---
+
+## The C API in five minutes
+
+One VM. Configure it, create it, interpret, free it.
 
 ```c
 #include "pigeon.h"
+#include <stdio.h>
+
+static void writeFn(PigeonVM* vm, const char* text) {
+  (void)vm;
+  fputs(text, stdout);
+}
+
+static void errorFn(PigeonVM* vm, PigeonErrorType type,
+                    const char* module, int line, const char* msg) {
+  (void)vm;
+  if (type == PIGEON_ERROR_COMPILE) {
+    fprintf(stderr, "[%s line %d] %s\n", module, line, msg);
+  } else if (type == PIGEON_ERROR_RUNTIME) {
+    fprintf(stderr, "%s\n", msg);
+  }
+}
 
 int main(void) {
-  PigeonVM* vm = pigeonNewVM(NULL);
+  PigeonConfiguration config;
+  pigeonInitConfiguration(&config);
+  config.writeFn = writeFn;
+  config.errorFn = errorFn;
+
+  PigeonVM* vm = pigeonNewVM(&config);
   pigeonInterpret(vm, "main", "System.print(\"hi\")");
   pigeonFreeVM(vm);
   return 0;
 }
 ```
 
-One VM, no process-global interpreter state. Create it, run code, free it.
-The host still owns the process.
+Three things to know:
 
-### Testing
+1. **Slots are the FFI.** Arguments and returns live in numbered slots.
+   `pigeonGetSlotDouble`, `pigeonSetSlotString`, lists, maps, foreign bytes.
+   Handles keep heap objects alive across calls.
+2. **Foreign classes are C structs the GC can see.** Provide `allocate` and
+   optionally `finalize`. Finalizers must not touch the VM; it is in the
+   middle of a collection.
+3. **Modules are host policy.** `loadModuleFn` and `resolveModuleFn` decide
+   what an import string means. Leave them NULL and you get the built-in
+   optional modules and the stdlib. Relative imports are yours to invent.
 
-```sh
-python3 util/test.py
-python3 util/test.py language
-python3 util/test.py core
+A slightly less tiny host is [`example/embedding/main.c`](example/embedding/main.c).
+The pages under [`doc/site/embedding/`](doc/site/embedding/) walk slots,
+handles, foreign data, and calling in both directions. Comments in
+`pigeon.h` beat a tour of the VM if you only need to embed.
+
+---
+
+## Standard library
+
+Go-style modules: lowercase import paths, PascalCase types. Bare names
+(`"fs"`, not `"pigeon/fs"`).
+
+| Import | Default export | Types / values |
+|---|---|---|
+| `io` | `io` | `Reader`, `Writer`, `Pipe` |
+| `fs` | `fs` | `File` |
+| `os` | `os` | `Stdin`, `Stdout`, `Stderr` |
+| `strconv` | `strconv` | `Atoi`, `Atof`, `Itoa`, `Ftoa` |
+| `time` | `Time` | `Time`, `Duration`, `Timer` |
+| `math` | `math` | `Stats`, constants |
+| `math/random` | `Random` | `Random`, `RandomState` |
+| `strings` | `strings` | `Builder` |
+| `meta` | `meta` | `Meta` |
+| `meta/reflection` | `reflection` | `ClassInfo`, `MethodInfo` |
+| `encoding/json` | `Json` | `Json` |
+
+`import "random"` is the older WELL512 module, still there for the existing
+tests. New code wants `math/random`.
+
+A walkthrough that touches several of these is
+[`example/stdlib/demo.pg`](example/stdlib/demo.pg). Module docs:
+[`src/std/README.md`](src/std/README.md).
+
+---
+
+## How execution works
+
+Source goes through one pass: tokens, bytecode, done. The result is a
+closure the stack VM runs. From there:
+
+1. **Dispatch.** Computed gotos where the compiler allows them. Numeric
+   infix ops stay on a fast path when both sides are `Num`; otherwise they
+   fall back to `+(_)`, `*(_)`, and friends.
+2. **Calls.** `CALL_*` carries a monomorphic cache. Same class as last time,
+   skip the lookup. Different class, pay for the miss and remember.
+3. **Values.** NaN-tagged doubles by default. Heap objects inherit from
+   `Obj`. Maps hash with a per-VM seed. The GC is mark-sweep; you can stress
+   it until it cries (`PIGEON_DEBUG_GC_STRESS`).
+4. **Fibers.** Each fiber is a stack and a saved instruction pointer.
+   Suspenders is the host coroutine library underneath; Pigeon fibers are
+   the language-level ones. Do not confuse the two at 2 a.m.
+
+There is no second compiler. What you want to know about an opcode is in
+[`src/vm/pigeon_opcodes.h`](src/vm/pigeon_opcodes.h). Dump a function with
+`PIGEON_DEBUG_DUMP_COMPILED_CODE`; trace one with
+`PIGEON_DEBUG_TRACE_INSTRUCTIONS`.
+
+Homing times — the old method-call and DeltaBlue charts — live in
+[`doc/site/performance.markdown`](doc/site/performance.markdown). They are
+historical loft records, not a current timing sheet. Reproduce work from
+[`test/benchmark/`](test/benchmark/).
+
+---
+
+## Build options
+
+| Option | Default | Effect |
+|---|---|---|
+| `BUILD_TESTS` | `ON` | Build `pigeon_test` |
+| `BUILD_SHARED_LIBS` | `OFF` | Shared library instead of static as the `pigeon` target |
+| `PIGEON_NAN_TAGGING` | `ON` | NaN-tagged `Value` |
+| `PIGEON_MEMENTO_SOURCE` | *(empty)* | Local Memento tree |
+| `PIGEON_SUSPENDERS_SOURCE` | *(empty)* | Local suspenders.h tree |
+| `PIGEON_SWIZZ_SOURCE` | *(empty)* | Local swizz.h tree |
+
+Header knobs in `pigeon_common.h`: `PIGEON_OPT_RANDOM`, `PIGEON_OPT_STDLIB`,
+`PIGEON_OPT_META`, `PIGEON_COMPUTED_GOTO`, and the debug traces. Those are
+compile-time, not CMake cache entries.
+
+---
+
+## Repository map
+
+```
+src/include/   pigeon.h, pigeon.hpp — public C / C++ API
+src/vm/        compiler, core library, GC, interpreter
+src/optional/  built-in Random (`import "random"`)
+src/std/       fs, io, os, time, math, strings, meta, json, …
+tools/         CLI / REPL
+test/          language, core, api, stdlib, limit, regression
+example/       hello, embedding, stdlib demo, mandelbrot, skynet
+doc/site/      language and embedding docs
+util/          test runner, .pg → .pg.inc, docs, amalgamation
 ```
 
-The runner looks for `pigeon_test` under `build/bin/` or `build-rel/bin/`.
-If the binary is missing, you skipped the build.
-
-## Where to look next
-
-- [Syntax](doc/site/syntax.markdown)
-- [Classes](doc/site/classes.markdown)
-- [Concurrency](doc/site/concurrency.markdown)
-- [Embedding](doc/site/embedding/)
-- [BUILD.md](BUILD.md)
-- [AUTHORS](AUTHORS)
-
-The pages under `doc/site/` are the language docs. The headers are the C API.
-Comments in `pigeon.h` beat a tour of the VM if you only need to embed.
+---
 
 ## License
 
 Pigeon is MIT. See [LICENSE](LICENSE). Keep the notice with redistributed
 copies; the code is more useful when nobody has to guess what they are
-allowed to do with it.
+allowed to do with it. [AUTHORS](AUTHORS) is the roost roll.
 
-[syntax]: doc/site/syntax.markdown
-[classes]: doc/site/classes.markdown
-[fibers]: doc/site/concurrency.markdown
-[embedding]: doc/site/embedding/
+Loft it.
+
+## Acknowledgments
+
+This tree is derived from [Wren](https://wren.io), originally by Robert
+Nystrom and contributors. The object model, the bytecode shape, and a lot
+of the taste are still theirs. Pigeon 0.5 is the fork after that: CMake,
+the stdlib, fibers on Suspenders, and the names on the door.

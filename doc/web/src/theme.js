@@ -18,7 +18,7 @@ export const color = {
 
 export const font = {
   body: '"IBM Plex Sans", "Segoe UI", sans-serif',
-  head: 'Syne, "IBM Plex Sans", sans-serif',
+  head: '"IBM Plex Serif", "Iowan Old Style", "Palatino Linotype", Palatino, serif',
   code: '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace'
 }
 

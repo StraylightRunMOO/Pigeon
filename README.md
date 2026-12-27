@@ -53,7 +53,7 @@ var adjectives = Fiber.new {
   ["small", "clean", "fast"].each {|word| Fiber.yield(word) }
 }
 
-while (!adjectives.isDone) System.print(adjectives.call())
+while (!adjectives.isDone) System.print(adjectives())
 ```
 
 That is a complete program. `./build/bin/pigeon example/hello.pg` prints a
@@ -72,7 +72,7 @@ the answers, in that order.
   build things. Fields are `_private`. Inheritance, `super`, operators as
   methods. Not a costume worn over a prototype chain.
 - **Fibers, not threads.** Lightweight [coroutines](doc/site/concurrency.markdown)
-  are how work gets scheduled. `Fiber.new`, `call`, `yield`. They live in the
+  are how work gets scheduled. `Fiber.new`, `fiber()`, `yield`. They live in the
   language. OS threads are still your problem.
 - **A compiler you can watch.** Lexer, parser, and bytecode in one pass. No
   AST to museum. Numeric `+ - * /` and comparisons get their own opcodes with
@@ -217,8 +217,8 @@ Functions, sugar, and truth:
 var add = fn (a, b) { a + b }
 var answer = fn { 42 }
 
-System.print(add.call(2, 3))   // 5
-System.print(answer())         // 42, same as answer.call()
+System.print(add(2, 3))        // 5
+System.print(answer())         // 42
 System.print(0 || "loft")      // loft — 0 is falsy
 ```
 
@@ -229,8 +229,8 @@ var n = Fiber.new {
   Fiber.yield(1)
   Fiber.yield(2)
 }
-System.print(n.call())   // 1
-System.print(n.call())   // 2
+System.print(n())   // 1
+System.print(n())   // 2
 ```
 
 Modules:

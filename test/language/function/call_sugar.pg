@@ -15,6 +15,16 @@ System.print(add(3, 4)) // expect: 7
 System.print(fn { "hello" }()) // expect: hello
 System.print(fn (x) { x * 2 }(5)) // expect: 10
 
+// Fibers use the same sugar: fiber() is fiber.call()
+var fiber = Fiber.new {
+  Fiber.yield("tick")
+  Fiber.yield("tock")
+  Fiber.yield("done")
+}
+System.print(fiber()) // expect: tick
+System.print(fiber()) // expect: tock
+System.print(fiber()) // expect: done
+
 // Method access still works
 System.print(f.arity) // expect: 0
 

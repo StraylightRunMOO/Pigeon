@@ -25,7 +25,7 @@ var fn = fn (arg) {
   System.print(arg)     //> Hello world
 }
 
-fn.call("Hello world")
+fn("Hello world")
 </pre>
 
 When a function is followed immediately by a parenthesized argument list, that is syntax sugar for calling `call`. These two forms are exactly equivalent:

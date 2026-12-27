@@ -92,7 +92,7 @@ var d = 4
 var e = 5
 var expression = "d * e"
 var closure = Meta.compileExpression(expression)
-System.print(closure.call()) //> 20
+System.print(closure()) //> 20
 </pre>
 
 ### **compile**(source)
@@ -134,7 +134,7 @@ class Enum {
     s = s + "  static startsFrom { %(startsFrom) }\n"
     s = s + "  static members { [%(mems)] }\n}\n"
     s = s + "return %(name)"
-    return Meta.compile(s).call()
+    return Meta.compile(s)()
   }
 }
 

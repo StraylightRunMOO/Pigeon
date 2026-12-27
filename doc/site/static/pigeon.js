@@ -84,15 +84,16 @@ var PIGEON_LESSONS = [
   {
     id: 'fibers',
     title: 'Fibers',
-    body: '<p>Concurrency is coroutines, not threads. <code>Fiber.yield</code> pauses. <code>call</code> resumes. This is the VM talking to itself, not the OS.</p>',
+    body: '<p>Concurrency is coroutines, not threads. <code>Fiber.yield</code> pauses. <code>fiber()</code> resumes. This is the VM talking to itself, not the OS.</p>',
     code: 'var fiber = Fiber.new {\n' +
           '  Fiber.yield("tick")\n' +
           '  Fiber.yield("tock")\n' +
           '  Fiber.yield("done")\n' +
           '}\n' +
-          'System.print(fiber.call())\n' +
-          'System.print(fiber.call())\n' +
-          'System.print(fiber.call())'
+          '\n' +
+          'System.print(fiber())\n' +
+          'System.print(fiber())\n' +
+          'System.print(fiber())'
   },
   {
     id: 'import',

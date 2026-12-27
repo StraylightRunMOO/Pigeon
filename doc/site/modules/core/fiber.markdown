@@ -45,7 +45,7 @@ Typically, you store a reference to the fiber using `Fiber.current` before
 calling this. The fiber can be resumed later by calling or transferring to that
 reference. If there are no references to it, it is eventually garbage collected.
 
-Much like `yield()`, returns the value passed to `call()` or `transfer()` when
+Much like `yield()`, returns the value passed to `fiber()` or `transfer()` when
 the fiber is resumed.
 
 ### Fiber.**yield**()
@@ -60,26 +60,26 @@ var fiber = Fiber.new {
   System.print("After yield")
 }
 
-fiber.call()                //> Before yield
+fiber()                     //> Before yield
 System.print("After call")  //> After call
-fiber.call()                //> After yield
+fiber()                     //> After yield
 </pre>
 
-When resumed, the parent fiber's `call()` method returns `null`.
+When resumed, the parent fiber's `fiber()` call returns `null`.
 
-If a yielded fiber is resumed by calling `call()` or `transfer()` with an
-argument, `yield()` returns that value.
+If a yielded fiber is resumed by calling `fiber(value)` or `transfer(value)`,
+`yield()` returns that value.
 
 <pre class="snippet">
 var fiber = Fiber.new {
   System.print(Fiber.yield()) //> value
 }
 
-fiber.call()        // Run until the first yield.
-fiber.call("value") // Resume the fiber.
+fiber()             // Run until the first yield.
+fiber("value")      // Resume the fiber.
 </pre>
 
-If it was resumed by calling `call()` or `transfer()` with no argument, it
+If it was resumed by calling `fiber()` or `transfer()` with no argument, it
 returns `null`.
 
 If there is no parent fiber to return to, this exits the interpreter. This can
@@ -94,38 +94,39 @@ System.print("this does not get reached")
 ### Fiber.**yield**(value)
 
 Similar to `Fiber.yield` but provides a value to return to the parent fiber's
-`call`.
+`fiber()` call.
 
 <pre class="snippet">
 var fiber = Fiber.new {
   Fiber.yield("value")
 }
 
-System.print(fiber.call()) //> value
+System.print(fiber()) //> value
 </pre>
 
 ## Methods
 
 ### **call**()
 
-Starts or resumes the fiber if it is in a paused state. Equivalent to:
+Starts or resumes the fiber if it is in a paused state. You write `fiber()`.
+Same as `fiber.call()`. Equivalent to:
 
 <pre class="snippet">
-fiber.call(null)
+fiber()
 </pre>
 
 ### **call**(value)
 
-Start or resumes the fiber if it is in a paused state. If the fiber is being
-started for the first time, and its function takes a parameter, `value` is
-passed to it.
+Starts or resumes the fiber if it is in a paused state. You write
+`fiber(value)`. If the fiber is being started for the first time, and its
+function takes a parameter, `value` is passed to it.
 
 <pre class="snippet">
 var fiber = Fiber.new {|param|
   System.print(param) //> begin
 }
 
-fiber.call("begin")
+fiber("begin")
 </pre>
 
 If the fiber is being resumed, `value` becomes the returned value of the fiber's
@@ -136,8 +137,8 @@ var fiber = Fiber.new {
   System.print(Fiber.yield()) //> resume
 }
 
-fiber.call()
-fiber.call("resume")
+fiber()
+fiber("resume")
 </pre>
 
 ### **error**
@@ -262,5 +263,5 @@ System.print(B.error)     //> #6: prints "error!" from #5
 
 // B fiber can no longer be used
 
-B.call()                  //> #7: Cannot call an aborted fiber.
+B()                       //> #7: Cannot call an aborted fiber.
 </pre>

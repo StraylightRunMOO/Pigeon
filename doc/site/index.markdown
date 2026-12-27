@@ -97,7 +97,7 @@ var adjectives = Fiber.new {
   ["small", "clean", "fast"].each {|word| Fiber.yield(word) }
 }
 
-while (!adjectives.isDone) System.print(adjectives.call())
+while (!adjectives.isDone) System.print(adjectives())
 </pre>
 
 That is a complete program. Point the CLI at a `.pg` file and it runs. No

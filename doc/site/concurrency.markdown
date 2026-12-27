@@ -29,9 +29,10 @@ Creating does not run it. It wraps the function and waits.
 
 ## Calling
 
-`fiber.call()` suspends the current fiber and runs the callee until it
-finishes or yields. Finished fibers are `isDone`. Calling a done fiber is a
-runtime error. When the callee finishes, control returns to the caller.
+`fiber()` suspends the current fiber and runs the callee until it finishes
+or yields. Same method as `fiber.call()`. Finished fibers are `isDone`.
+Calling a done fiber is a runtime error. When the callee finishes, control
+returns to the caller.
 
 <pre class="snippet">
 var fiber = Fiber.new {
@@ -39,14 +40,14 @@ var fiber = Fiber.new {
 }
 
 System.print(fiber.isDone) //> false
-fiber.call()               //> It's alive!
+fiber()                    //> It's alive!
 System.print(fiber.isDone) //> true
 </pre>
 
 ## Yielding
 
 `Fiber.yield` suspends, remembers the place, and hands control back. The
-next `call` resumes there. That is the difference between a fiber and a
+next `fiber()` resumes there. That is the difference between a fiber and a
 function.
 
 <pre class="snippet">
@@ -57,18 +58,18 @@ var fiber = Fiber.new {
 }
 
 System.print("Before call")   //> Before call
-fiber.call()                  //> Before yield
+fiber()                       //> Before yield
 System.print("Calling again") //> Calling again
-fiber.call()                  //> Resumed
+fiber()                       //> Resumed
 </pre>
 
 Deterministic. No scheduler rolling dice with your stack.
 
 ## Passing values
 
-`call(value)` feeds the fiber. If the function takes a parameter, the first
-call is that argument. After a yield, the next `call(value)` is the result
-of `Fiber.yield`. Yield can send a value back as the result of `call`.
+`fiber(value)` feeds the fiber. If the function takes a parameter, the first
+call is that argument. After a yield, the next `fiber(value)` is the result
+of `Fiber.yield`. Yield can send a value back as the result of `fiber()`.
 
 <pre class="snippet">
 var fiber = Fiber.new {|param|
@@ -77,13 +78,13 @@ var fiber = Fiber.new {|param|
   System.print(result)
 }
 
-fiber.call("First")  //> First
-fiber.call("Second") //> Second
+fiber("First")  //> First
+fiber("Second") //> Second
 
 var replies = Fiber.new {
   Fiber.yield("Reply")
 }
-System.print(replies.call()) //> Reply
+System.print(replies()) //> Reply
 </pre>
 
 A function returns once. A fiber can return a sequence, one yield at a

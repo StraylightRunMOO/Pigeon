@@ -1,0 +1,84 @@
+/* Dream tokens. Dark is near-black violet; light is paper lavender. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pg-bg: #0b0a10;
+  --pg-surface: #15131c;
+  --pg-raised: #1d1a26;
+  --pg-code: #07060b;
+  --pg-dark: #07060b;
+  --pg-text: #f3eef9;
+  --pg-muted: #c9c2d8;
+  --pg-faint: #8d869e;
+  --pg-pink: #ff7ad9;
+  --pg-lavender: #c4a6ff;
+  --pg-ice: #9ed4ff;
+  --pg-link: #9ed4ff;
+  --pg-border: #2c2838;
+  --pg-error: #ff7b96;
+  --pg-ok: #7ee0b8;
+  --pg-accent: #ff7ad9;
+  --pg-on-accent: #0b0a10;
+  --pg-header: rgba(11, 10, 16, 0.9);
+  --pg-overlay: rgba(4, 3, 8, 0.62);
+  --pg-theme: #0b0a10;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --pg-bg: #f4f0f8;
+  --pg-surface: #ffffff;
+  --pg-raised: #ece7f4;
+  --pg-code: #e8e3f0;
+  --pg-dark: #ebe6f3;
+  --pg-text: #1c1828;
+  --pg-muted: #524c62;
+  --pg-faint: #7a738c;
+  --pg-pink: #c43d9a;
+  --pg-lavender: #5a3d9e;
+  --pg-ice: #215e96;
+  --pg-link: #215e96;
+  --pg-border: #d0c8de;
+  --pg-error: #b4234a;
+  --pg-ok: #157a58;
+  --pg-accent: #ff7ad9;
+  --pg-on-accent: #0b0a10;
+  --pg-header: rgba(244, 240, 248, 0.92);
+  --pg-overlay: rgba(28, 24, 40, 0.4);
+  --pg-theme: #f4f0f8;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --pg-bg: #f4f0f8;
+    --pg-surface: #ffffff;
+    --pg-raised: #ece7f4;
+    --pg-code: #e8e3f0;
+    --pg-dark: #ebe6f3;
+    --pg-text: #1c1828;
+    --pg-muted: #524c62;
+    --pg-faint: #7a738c;
+    --pg-pink: #c43d9a;
+    --pg-lavender: #5a3d9e;
+    --pg-ice: #215e96;
+    --pg-link: #215e96;
+    --pg-border: #d0c8de;
+    --pg-error: #b4234a;
+    --pg-ok: #157a58;
+    --pg-accent: #ff7ad9;
+    --pg-on-accent: #0b0a10;
+    --pg-header: rgba(244, 240, 248, 0.92);
+    --pg-overlay: rgba(28, 24, 40, 0.4);
+    --pg-theme: #f4f0f8;
+  }
+}
+html, body {
+  background: var(--pg-bg);
+  color: var(--pg-text);
+  margin: 0;
+}
+noscript .fallback {
+  max-width: 42rem;
+  margin: 2rem auto;
+  padding: 0 1.2rem;
+  font: 17px/1.7 "IBM Plex Sans", sans-serif;
+}

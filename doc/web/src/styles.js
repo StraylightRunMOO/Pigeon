@@ -23,7 +23,7 @@ export const { classes } = sheet({
     },
     'h1, h2, h3, h4, p, pre, ul, ol, figure': { margin: 0 },
     a: {
-      color: color.ice,
+      color: color.link,
       textDecoration: 'none',
       textUnderlineOffset: '0.18em',
       '&:hover': { color: color.pink, textDecoration: 'underline' },
@@ -163,8 +163,11 @@ export const { classes } = sheet({
       color: color.faint
     },
     'h2:hover > .header-anchor:hover, h3:hover > .header-anchor:hover': {
-      color: color.ice,
+      color: color.link,
       textDecoration: 'none'
+    },
+    '[data-theme="light"] p.cta a.cta-try': {
+      color: color.onAccent
     },
     date: {
       color: color.muted,
@@ -189,16 +192,16 @@ export const { classes } = sheet({
       padding: '0.5em 1.05em',
       textDecoration: 'none',
       '&:hover': {
-        color: color.bg,
+        color: color.onAccent,
         background: color.ice,
         borderColor: color.ice,
         textDecoration: 'none'
       }
     },
     'p.cta a.cta-try': {
-      color: color.bg,
-      background: color.pink,
-      borderColor: color.pink,
+      color: color.onAccent,
+      background: color.accent,
+      borderColor: color.accent,
       '&:hover': {
         background: color.ice,
         borderColor: color.ice
@@ -233,7 +236,7 @@ export const { classes } = sheet({
     gap: '0.75rem',
     padding: '0 1.25rem',
     [bp.sm]: { padding: '0 0.7rem', gap: '0.45rem' },
-    background: 'rgba(38, 35, 52, 0.92)',
+    background: color.header,
     backdropFilter: 'blur(12px)',
     borderBottom: `1px solid ${color.border}`
   },
@@ -277,17 +280,31 @@ export const { classes } = sheet({
     fontFamily: font.head,
     fontWeight: 600,
     fontSize: '0.92rem',
-    color: color.bg,
-    background: color.pink,
-    border: `1px solid ${color.pink}`,
+    color: color.onAccent,
+    background: color.accent,
+    border: `1px solid ${color.accent}`,
     padding: '0.38em 0.9em',
     borderRadius: 2,
     '&:hover': {
-      color: color.bg,
+      color: color.onAccent,
       background: color.ice,
       borderColor: color.ice,
       textDecoration: 'none'
     }
+  },
+  themeBtn: {
+    fontFamily: font.head,
+    fontWeight: 600,
+    fontSize: '0.92rem',
+    color: color.text,
+    background: color.surface,
+    border: `1px solid ${color.border}`,
+    padding: '0.35em 0.7em',
+    borderRadius: 2,
+    cursor: 'pointer',
+    touchAction: 'manipulation',
+    minHeight: 36,
+    '&:hover': { borderColor: color.ice, color: color.ice }
   },
   burger: {
     display: 'none',
@@ -379,12 +396,12 @@ export const { classes } = sheet({
     fontSize: '0.95rem',
     lineHeight: 1.4,
     minHeight: 36,
-    '&:hover': { color: color.ice, textDecoration: 'none', background: color.surface }
+    '&:hover': { color: color.link, textDecoration: 'none', background: color.surface }
   },
   sideLinkOn: {
     color: color.text,
     background: color.surface,
-    boxShadow: `inset 2px 0 0 ${color.pink}`
+    boxShadow: `inset 2px 0 0 ${color.accent}`
   },
   main: {
     gridColumn: 2,
@@ -401,7 +418,7 @@ export const { classes } = sheet({
     margin: '0 0 1.15rem',
     lineHeight: 1.45,
     '& a': { color: color.muted },
-    '& a:hover': { color: color.ice }
+    '& a:hover': { color: color.link }
   },
   crumbSep: { margin: '0 0.4em', color: color.border },
   toc: {
@@ -427,7 +444,7 @@ export const { classes } = sheet({
     fontSize: '0.82rem',
     lineHeight: 1.35,
     padding: '0.18em 0',
-    '&:hover': { color: color.ice, textDecoration: 'none' }
+    '&:hover': { color: color.link, textDecoration: 'none' }
   },
   tocH3: { paddingLeft: '0.7em', fontSize: '0.78rem' },
   footer: {
@@ -444,7 +461,7 @@ export const { classes } = sheet({
     display: 'none',
     position: 'fixed',
     inset: 0,
-    background: 'rgba(10, 8, 16, 0.55)',
+    background: color.overlay,
     zIndex: 50
   },
   overlayOn: {
@@ -513,7 +530,7 @@ export const { classes } = sheet({
     textDecoration: 'none',
     minHeight: 64,
     '&:hover': {
-      color: color.ice,
+      color: color.link,
       borderColor: color.ice,
       textDecoration: 'none'
     }

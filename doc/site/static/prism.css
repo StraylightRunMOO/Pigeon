@@ -1,9 +1,9 @@
 /* Prism — Dream palette for Pigeon docs.
-   Pink / lavender / ice on #262334. */
+   Pink / lavender / ice on near-black violet. */
 
 code[class*="language-"],
 pre[class*="language-"] {
-	color: #efeaf8;
+	color: #f3eef9;
 	background: none;
 	text-shadow: none;
 	font-family: "IBM Plex Mono", Menlo, Monaco, Consolas, monospace;
@@ -50,7 +50,7 @@ pre[class*="language-"] {
 
 :not(pre) > code[class*="language-"],
 pre[class*="language-"] {
-	background: #1c1928;
+	background: #07060b;
 }
 
 :not(pre) > code[class*="language-"] {
@@ -134,4 +134,75 @@ pre[class*="language-"] {
 
 .token.error {
 	color: #ff6b8a;
+}
+
+[data-theme="light"] code[class*="language-"],
+[data-theme="light"] pre[class*="language-"] {
+	color: #1c1828;
+}
+
+[data-theme="light"] pre[class*="language-"]::-moz-selection,
+[data-theme="light"] pre[class*="language-"] ::-moz-selection,
+[data-theme="light"] code[class*="language-"]::-moz-selection,
+[data-theme="light"] code[class*="language-"] ::-moz-selection,
+[data-theme="light"] pre[class*="language-"]::selection,
+[data-theme="light"] pre[class*="language-"] ::selection,
+[data-theme="light"] code[class*="language-"]::selection,
+[data-theme="light"] code[class*="language-"] ::selection {
+	background: #d4cce4;
+}
+
+[data-theme="light"] :not(pre) > code[class*="language-"],
+[data-theme="light"] pre[class*="language-"] {
+	background: #e8e3f0;
+}
+
+[data-theme="light"] .token.comment,
+[data-theme="light"] .token.prolog,
+[data-theme="light"] .token.doctype,
+[data-theme="light"] .token.cdata {
+	color: #6a6378;
+}
+
+[data-theme="light"] .token.punctuation {
+	color: #524c62;
+}
+
+[data-theme="light"] .token.property,
+[data-theme="light"] .token.tag,
+[data-theme="light"] .token.boolean,
+[data-theme="light"] .token.number,
+[data-theme="light"] .token.constant,
+[data-theme="light"] .token.symbol,
+[data-theme="light"] .token.deleted,
+[data-theme="light"] .token.function,
+[data-theme="light"] .token.class-name {
+	color: #5a3d9e;
+}
+
+[data-theme="light"] .token.selector,
+[data-theme="light"] .token.attr-name,
+[data-theme="light"] .token.string,
+[data-theme="light"] .token.char,
+[data-theme="light"] .token.builtin,
+[data-theme="light"] .token.inserted,
+[data-theme="light"] .token.regex,
+[data-theme="light"] .token.important,
+[data-theme="light"] .token.variable {
+	color: #215e96;
+}
+
+[data-theme="light"] .token.operator,
+[data-theme="light"] .token.entity,
+[data-theme="light"] .token.url,
+[data-theme="light"] .language-css .token.string,
+[data-theme="light"] .style .token.string,
+[data-theme="light"] .token.atrule,
+[data-theme="light"] .token.attr-value,
+[data-theme="light"] .token.keyword {
+	color: #c43d9a;
+}
+
+[data-theme="light"] .token.error {
+	color: #b4234a;
 }

@@ -33,6 +33,7 @@ WEB = os.path.join(ROOT, 'doc', 'web')
 OUT = os.path.join(ROOT, 'build', 'docs')
 DOCS_TEMPLATE = os.path.join(WEB, 'template.html')
 TRY_TEMPLATE = os.path.join(WEB, 'try.html')
+TOKENS_CSS = os.path.join(WEB, 'src', 'tokens.css')
 
 
 class RootedHTTPServer(HTTPServer):
@@ -80,6 +81,11 @@ def fill(template, fields):
   return out
 
 
+def load_theme_css():
+  with codecs.open(TOKENS_CSS, encoding='utf-8') as f:
+    return f.read()
+
+
 def build_frontend():
   if not os.path.exists(os.path.join(WEB, 'package.json')):
     return
@@ -102,7 +108,8 @@ def format_file(rel_path, skip_up_to_date):
 
   if (skip_up_to_date and
       is_up_to_date(in_path, out_path) and
-      is_up_to_date(template_path, out_path)):
+      is_up_to_date(template_path, out_path) and
+      is_up_to_date(TOKENS_CSS, out_path)):
     return
 
   title = ''
@@ -154,6 +161,7 @@ def format_file(rel_path, skip_up_to_date):
     'PREFIX': prefix,
     'META': meta,
     'HTML': html,
+    'THEME_CSS': load_theme_css(),
   })
 
   ensure_dir(os.path.dirname(out_path))

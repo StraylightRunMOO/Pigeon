@@ -1,5 +1,6 @@
 import { classes } from '../styles.js'
 import { page, url } from '../nav.js'
+import { Logo, ThemeToggle } from './ThemeToggle.jsx'
 
 export function Header({ onMenu, menuOpen }) {
   const { prefix } = page()
@@ -18,13 +19,14 @@ export function Header({ onMenu, menuOpen }) {
         </svg>
       </button>
       <a class={classes.brand} href={url('')}>
-        <img class={classes.logo} src={`${prefix}pigeon.svg`} alt="Pigeon" />
+        <Logo prefix={prefix} className={classes.logo} />
       </a>
       <span class={classes.tag}>Smalltalk in a C library</span>
       <div class={classes.headerGrow} />
       <a class={classes.headerLink} href="https://github.com/StraylightRunMOO/pigeon">
         GitHub
       </a>
+      <ThemeToggle className={classes.themeBtn} />
       <a class={classes.tryLink} href={url('try/')}>
         Try
       </a>

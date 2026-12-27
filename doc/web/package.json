@@ -9,6 +9,7 @@
     "watch": "node esbuild.mjs --watch"
   },
   "dependencies": {
+    "@chenglou/pretext": "^1.0.0",
     "jss": "^10.10.0",
     "jss-preset-default": "^10.10.0",
     "preact": "^11.3.0"

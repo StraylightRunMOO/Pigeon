@@ -1,6 +1,8 @@
 import { render } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { Logo, ThemeToggle } from './components/ThemeToggle.jsx'
 import { LESSONS } from './try/lessons.js'
+import { afterFonts, capLessonPx, isMobileSplit, measureLessonPx } from './try/measure.js'
 import { classes } from './try/styles.js'
 
 const PREFIX = (window.__PIGEON__ && window.__PIGEON__.prefix) || '../'
@@ -25,10 +27,9 @@ function TryApp() {
   const [status, setStatus] = useState('loading wasm…')
   const [error, setError] = useState(false)
   const [ready, setReady] = useState(false)
-  const [pane, setPane] = useState(() =>
-    window.matchMedia('(max-width: 860px)').matches ? 'lesson' : 'code'
-  )
   const [toast, setToast] = useState(false)
+  const rootRef = useRef(null)
+  const lessonRef = useRef(null)
   const editor = useRef(null)
   const output = useRef(null)
   const jar = useRef(null)
@@ -71,6 +72,53 @@ function TryApp() {
     if (output.current) output.current.textContent = ''
     setStatus('ready')
     setError(false)
+  }, [index])
+
+  useEffect(() => {
+    const root = rootRef.current
+    const el = lessonRef.current
+    if (!root || !el) return
+    let live = true
+    let raf = 0
+
+    const apply = () => {
+      if (!live || raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        if (!live) return
+        if (!isMobileSplit()) {
+          root.style.removeProperty('--lesson-h')
+          return
+        }
+        const cs = getComputedStyle(el)
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
+        const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
+        const width = Math.max(40, el.clientWidth - padX)
+        const current = LESSONS[index]
+        const measured = measureLessonPx(current.title, current.body, width, padY + 4)
+        const next = `${capLessonPx(measured)}px`
+        if (root.style.getPropertyValue('--lesson-h') !== next) {
+          root.style.setProperty('--lesson-h', next)
+        }
+      })
+    }
+
+    afterFonts(apply)
+    const ro = new ResizeObserver(apply)
+    ro.observe(el)
+    window.addEventListener('resize', apply)
+    const mq = window.matchMedia('(max-width: 860px)')
+    const onMq = () => apply()
+    if (mq.addEventListener) mq.addEventListener('change', onMq)
+    else mq.addListener(onMq)
+    return () => {
+      live = false
+      if (raf) cancelAnimationFrame(raf)
+      ro.disconnect()
+      window.removeEventListener('resize', apply)
+      if (mq.removeEventListener) mq.removeEventListener('change', onMq)
+      else mq.removeListener(onMq)
+    }
   }, [index])
 
   const run = () => {
@@ -132,26 +180,12 @@ function TryApp() {
   const atEnd = index === LESSONS.length - 1
 
   return (
-    <div class={classes.root}>
+    <div class={classes.root} ref={rootRef}>
       <header class={classes.header}>
         <a class={classes.brand} href={`${PREFIX}`}>
-          <img class={classes.logo} src={`${PREFIX}pigeon.svg`} alt="Pigeon" />
+          <Logo prefix={PREFIX} className={classes.logo} />
         </a>
         <span class={classes.title}>Try</span>
-        <div class={classes.tabs}>
-          <button
-            class={`${classes.tab}${pane === 'lesson' ? ' ' + classes.tabOn : ''}`}
-            onClick={() => setPane('lesson')}
-          >
-            Lesson
-          </button>
-          <button
-            class={`${classes.tab}${pane === 'code' ? ' ' + classes.tabOn : ''}`}
-            onClick={() => setPane('code')}
-          >
-            Code
-          </button>
-        </div>
         <div class={classes.grow} />
         <span class={classes.counter}>
           {index + 1} / {LESSONS.length}
@@ -170,14 +204,13 @@ function TryApp() {
         >
           Next
         </button>
+        <ThemeToggle className={classes.themeBtn} />
         <a class={classes.docsLink} href={`${PREFIX}`}>
           Docs
         </a>
       </header>
 
-      <section
-        class={`${classes.lesson}${pane === 'code' ? ' ' + classes.lessonHide : ''}`}
-      >
+      <section class={classes.lesson} ref={lessonRef}>
         <div class={classes.kicker}>Lesson</div>
         <h1 class={classes.lessonTitle}>{lesson.title}</h1>
         <div
@@ -186,7 +219,7 @@ function TryApp() {
         />
       </section>
 
-      <div class={`${classes.work}${pane === 'lesson' ? ' ' + classes.workHide : ''}`}>
+      <div class={classes.work}>
         <div class={classes.toolbar}>
           <button class={classes.run} onClick={run} disabled={!ready}>
             Run

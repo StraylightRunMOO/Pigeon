@@ -10,17 +10,22 @@ export const { classes } = sheet({
       color: color.text,
       fontFamily: font.body
     },
-    '#app': { height: '100%' }
+    '#app': { height: '100%', overflow: 'hidden' }
   },
   root: {
-    height: '100%',
-    minHeight: '100dvh',
+    height: '100dvh',
+    maxHeight: '100dvh',
+    overflow: 'hidden',
     display: 'grid',
     gridTemplateRows: `${space.header} minmax(0, 1fr)`,
     gridTemplateColumns: 'minmax(18rem, 38%) minmax(0, 1fr)',
+    '@supports (height: 100svh)': {
+      height: '100svh',
+      maxHeight: '100svh'
+    },
     [bp.md]: {
       gridTemplateColumns: '1fr',
-      gridTemplateRows: 'auto minmax(0, 1fr)'
+      gridTemplateRows: 'auto var(--lesson-h, 34%) minmax(0, 1fr)'
     }
   },
   header: {
@@ -30,7 +35,7 @@ export const { classes } = sheet({
     flexWrap: 'wrap',
     gap: '0.55rem 0.7rem',
     padding: '0 1rem',
-    background: 'rgba(38, 35, 52, 0.94)',
+    background: color.header,
     borderBottom: `1px solid ${color.border}`,
     backdropFilter: 'blur(10px)',
     [bp.md]: {
@@ -93,19 +98,34 @@ export const { classes } = sheet({
     color: color.muted,
     [bp.md]: { display: 'none' }
   },
+  themeBtn: {
+    fontFamily: font.head,
+    fontWeight: 600,
+    fontSize: '0.88rem',
+    color: color.text,
+    background: color.surface,
+    border: `1px solid ${color.border}`,
+    padding: '0.35em 0.7em',
+    borderRadius: 2,
+    cursor: 'pointer',
+    touchAction: 'manipulation',
+    minHeight: 36,
+    flexShrink: 0,
+    '&:hover': { borderColor: color.ice, color: color.ice }
+  },
   lesson: {
     background: color.dark,
     borderRight: `1px solid ${color.border}`,
     padding: '1.4rem 1.35rem 2rem',
     overflowY: 'auto',
+    minHeight: 0,
     [bp.md]: {
       borderRight: 0,
+      borderBottom: `1px solid ${color.border}`,
       gridColumn: 1,
-      gridRow: 2
+      gridRow: 2,
+      padding: '0.85rem 1rem'
     }
-  },
-  lessonHide: {
-    [bp.md]: { display: 'none' }
   },
   kicker: {
     fontFamily: font.head,
@@ -145,11 +165,9 @@ export const { classes } = sheet({
     background: color.bg,
     [bp.md]: {
       gridColumn: 1,
-      gridRow: 2
+      gridRow: 3,
+      gridTemplateRows: 'auto minmax(5rem, 1fr) auto minmax(3.6rem, 30%)'
     }
-  },
-  workHide: {
-    [bp.md]: { display: 'none' }
   },
   toolbar: {
     display: 'flex',
@@ -163,15 +181,15 @@ export const { classes } = sheet({
     fontFamily: font.head,
     fontWeight: 600,
     fontSize: '0.9rem',
-    color: color.bg,
-    background: color.pink,
-    border: `1px solid ${color.pink}`,
+    color: color.onAccent,
+    background: color.accent,
+    border: `1px solid ${color.accent}`,
     borderRadius: 2,
     padding: '0.45em 1em',
     minHeight: 40,
     cursor: 'pointer',
     touchAction: 'manipulation',
-    '&:hover': { background: color.ice },
+    '&:hover': { background: color.ice, borderColor: color.ice },
     '&:disabled': { opacity: 0.45, cursor: 'default' },
     '&:focus-visible': { outline: `2px solid ${color.ice}`, outlineOffset: 2 }
   },
@@ -232,33 +250,6 @@ export const { classes } = sheet({
     overflow: 'auto',
     whiteSpace: 'pre-wrap',
     minHeight: 0
-  },
-  tabs: {
-    display: 'none',
-    [bp.md]: {
-      display: 'flex',
-      gap: 4,
-      marginRight: '0.2rem',
-      flexShrink: 0
-    }
-  },
-  tab: {
-    fontFamily: font.head,
-    fontWeight: 600,
-    fontSize: '0.82rem',
-    color: color.muted,
-    background: 'transparent',
-    border: `1px solid ${color.border}`,
-    borderRadius: 2,
-    padding: '0.4em 0.8em',
-    minHeight: 36,
-    cursor: 'pointer',
-    touchAction: 'manipulation'
-  },
-  tabOn: {
-    color: color.bg,
-    background: color.ice,
-    borderColor: color.ice
   },
   toast: {
     position: 'fixed',

@@ -120,6 +120,10 @@ CLI at, or strings you hand to `pigeonInterpret`.
 
 ## Getting started
 
+The language, the C API, and a WASM playground live at
+[straylightrunmoo.github.io/Pigeon](https://straylightrunmoo.github.io/Pigeon/).
+[The sandbox](https://straylightrunmoo.github.io/Pigeon/try/) runs in a tab.
+
 ### Requirements
 
 - CMake ≥ 3.15 and a C11 compiler

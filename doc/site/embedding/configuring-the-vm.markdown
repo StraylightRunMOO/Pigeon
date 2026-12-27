@@ -1,10 +1,9 @@
 ^title Configuring the VM
 
-When you create a Pigeon VM, you tweak it by passing in a pointer to a
-PigeonConfiguration structure. Since Pigeon has no global state, you can configure
-each VM differently if your application happens to run multiple.
+One struct per VM. No globals. Call `pigeonInitConfiguration` first or a
+new field will be garbage and you will debug it at 2 a.m.
 
-The struct looks like:
+The interesting fields:
 
 <pre class="snippet" data-lang="c">
 typedef struct
@@ -15,6 +14,9 @@ typedef struct
   PigeonBindForeignClassFn bindForeignClassFn;
   PigeonWriteFn writeFn;
   PigeonErrorFn errorFn;
+  PigeonObjectNumberFn objectNumberFn;
+  PigeonResolveDefaultExportFn resolveDefaultExportFn;
+  PigeonResolveExportsFn resolveExportsFn;
   size_t initialHeapSize;
   size_t minHeapSize;
   int heapGrowthPercent;
@@ -109,7 +111,37 @@ The callback Pigeon uses to find a foreign class and get its foreign methods. Se
 [this page][foreign class] for details. If your application defines no foreign
 classes, you can leave this `NULL`.
 
-[foreign class]: /embedding/storing-c-data.html
+[foreign class]: storing-c-data.html
+
+### **`objectNumberFn`**
+
+Wren did not have this. When the compiler sees `#123`, it calls:
+
+<pre class="snippet" data-lang="c">
+void objectNumber(PigeonVM* vm, int64_t value)
+</pre>
+
+Stuff the host object into slot 0. It is interned in the constant pool.
+NULL callback, compile error. Use it to plant C objects in source without
+a setter ritual.
+
+### **`resolveDefaultExportFn`**
+
+`import "math"` with no `for` clause. Wren loaded the module and bound
+nothing. Pigeon asks the host which top-level name is the default export.
+
+<pre class="snippet" data-lang="c">
+const char* resolveDefaultExport(PigeonVM* vm, const char* name)
+</pre>
+
+Return `"math"` or `"File"` or whatever the module's default is. NULL
+means the form is a compile error. The CLI wires this for the stdlib.
+
+### **`resolveExportsFn`**
+
+`import "math" for *`. Return a NULL-terminated array of public names.
+Keep it alive for the duration of the import. NULL callback, compile
+error.
 
 ## Diagnostics
 

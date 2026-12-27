@@ -1,13 +1,13 @@
 ^title Contributing
 
-Pigeon's VM, standard library, CLI, tests, and documentation are developed
-together in [the project repository][github]. Contributions and bug reports are
-welcome.
+The VM, stdlib, CLI, tests, and this site live in
+[one repository][github]. Bugs and patches welcome. Credit goes in
+`AUTHORS`, not in the commit trailer.
 
-## Building and testing
+## Build and test
 
-Follow the [getting started guide](getting-started.html#building-pigeon), then
-run the complete test suite before and after your changes:
+[Get it building](getting-started.html), then run the suite before and after
+you touch anything:
 
 <pre class="snippet" data-lang="bash">
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
@@ -15,40 +15,40 @@ cmake --build build
 python3 util/test.py
 </pre>
 
-The test executable is `build/bin/pigeon_test`. Tests use `.pg` files with
-expectation comments; see the existing suites under `test/` for examples.
+The harness is `build/bin/pigeon_test`. Tests are `.pg` files with
+`// expect:` comments. Copy an existing one. Do not invent a framework.
 
-## Contributing code
+## Code
 
-Use focused changes and follow the surrounding style: C11, two-space
-indentation, K&R braces, `pigeonCamelCase()` functions, `PascalCase` types, and
-`PIGEON_UPPER_CASE` macros. Add or update tests for behavior changes. Public and
-internal names use Pigeon terminology.
+Focused diffs. C11, two-space indent, K&R braces, `pigeonCamelCase()`,
+`PascalCase` types, `PIGEON_UPPER_CASE` macros. Names are Pigeon names.
+Wren compatibility shims are gone; do not put them back. Add tests for
+behavior you change.
 
-## Hacking on docs
+## Docs
 
-Site sources live under `doc/site` and are written in Markdown and HTML
-templates. Generate the static site with Python 3:
+Markdown and HTML templates under `doc/site`. Build:
 
 <pre class="snippet" data-lang="bash">
 python3 util/generate_docs.py
 </pre>
 
-This generates the site in `build/docs/`. To preview it locally:
+Output lands in `build/docs/`. Preview with `python3 -m http.server` from
+there. `--watch` rebuilds on save. Historical blog posts, RFCs, and the
+pre-0.5 changelog are an archive. Leave them labeled as such.
+
+Stdlib `.pg.inc` files are generated. Never edit them by hand:
 
 <pre class="snippet" data-lang="bash">
-cd build/docs
-python3 -m http.server
+python3 util/pigeon_to_c_string.py src/std/io/io.pg.inc src/std/io/io.pg
 </pre>
 
-The generator also supports `--watch` to rebuild when source files change.
-Update links when renaming a page or active asset. Historical blog posts, RFCs,
-and older changelog entries are preserved as an archive.
+Output path first. Input path second.
 
-## Getting help
+## Help
 
-Use the [issue tracker][issue] for bugs and proposals, and open a [pull request][]
-for changes. License and author attribution are in `LICENSE` and `AUTHORS`.
+[Issues][issue] for bugs and proposals. [Pull requests][] for code.
+`LICENSE` and `AUTHORS` are the legal roost.
 
 [github]: https://github.com/StraylightRunMOO/pigeon
 [issue]: https://github.com/StraylightRunMOO/pigeon/issues

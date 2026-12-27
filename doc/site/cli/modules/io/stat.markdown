@@ -1,5 +1,8 @@
 ^title Stat Class
 
+**Archive.** Wren CLI `io.Stat`. Pigeon `fs` exposes size and exists, not a
+Stat object.
+
 A data structure describing the low-level details of a file system entry.
 
 ## Static Methods

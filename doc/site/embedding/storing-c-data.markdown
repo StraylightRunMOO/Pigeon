@@ -1,12 +1,9 @@
 ^title Storing C Data
 
-An embedded language often needs to work with native data. You may want a
-pointer to some memory managed in the C heap, or maybe you want to store a chunk
-of data more efficiently than Pigeon's dynamism allows. You may want a Pigeon object
-that represents a native resource like a file handle or database connection.
-
-For those cases, you can define a **foreign class**, a chimera whose state is
-half Pigeon and half C. It is a real Pigeon class with a name, constructor, and
+A file handle. A database connection. A blob you do not want boxed as a
+Pigeon object. **Foreign class**: a real Pigeon class wrapping a chunk of C
+bytes. Methods in Pigeon or in C. `is` checks work. The bytes are opaque to
+the VM. It is a real Pigeon class with a name, constructor, and
 methods. You can define methods on it written in Pigeon, or [foreign methods][]
 written in C. It produces real Pigeon objects that you can pass around, do `is`
 checks on, etc. But it also wraps a blob of raw memory that is opaque to Pigeon

@@ -1,8 +1,7 @@
 ^title Development blog archive
 
-These posts are preserved from the upstream project this tree was derived from.
-They keep their original names, links, and release notes. Current Pigeon
-documentation lives in the rest of this site.
+Wren-era posts. Original names, links, release notes. Current Pigeon
+docs are the rest of this site. Version 0.5 is the first Pigeon release.
 
 [<h3>0.4.0 released!</h3>](3-0.4.0-released.html)
 > <date>8 April 2021</date> • 0.4.0 is a big release, here's all the info! 

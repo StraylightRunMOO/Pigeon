@@ -1,151 +1,59 @@
 ^title Embedding
 
-Pigeon is designed to be a scripting language that lives inside a host
-application, so the embedding API is as important as any of its language
-features. Designing this API well requires satisfying several constraints:
+Pigeon is a C library that runs scripts. The embedding API is half the
+product. `pigeon.h`, not `wren.h`. Compatibility shims are gone.
 
-1. **Pigeon is dynamically typed, but C is not.** A variable can hold a value of
-   any type in Pigeon, but that's definitely not the case in C unless you define
-   some sort of variant type, which ultimately just kicks the problem down the
-   road. Eventually, we have to move data across the boundary between statically and dynamically typed code.
+Four constraints, in this order:
 
-2. **Pigeon uses garbage collection, but C manages memory manually.** GC adds a
-   few constraints on the API. The VM must be able to find every Pigeon object
-   that is still usable, even if that object is being referenced from native C
-   code. Otherwise, Pigeon could free an object that's still in use.
+1. **Pigeon is dynamically typed. C is not.** Values cross the border through
+   slots. No variant type for you to invent.
+2. **Pigeon has a GC. C does not.** Handles keep objects alive. Do not hold
+   a raw pointer to a heap object and hope.
+3. **It has to be fast.** This is the bottom of the stack. There is no
+   lower API to optimize against.
+4. **It should not be miserable.** Last because it is the softest.
 
-    Also, we ideally don't want to let native C code see a bare pointer to a
-    chunk of memory managed by Pigeon. Many garbage collection strategies involve
-    [moving objects][] in memory. If we allow C code to point directly to an
-    object, that pointer will be left dangling when the object moves. Pigeon's GC
-    doesn't move objects today, but we would like to keep that option for the
-    future.
-
-3. **The embedding API needs to be fast.** Users may add layers of abstraction
-   on top of the API to make it more pleasant to work with, but the base API
-   defines the *maximum* performance you can get out of the system. It's the
-   bottom of the stack, so there's no way for a user to optimize around it if
-   it's too slow. There is no lower level alternative.
-
-4. **We want the API to be pleasant to use.** This is the last constraint
-   because it's the softest. Of course, we want a beautiful, usable API. But we
-   really *need* to handle the above, so we're willing to make things a bit more
-   of a chore to reach the first three goals.
-
-[moving objects]: https://en.wikipedia.org/wiki/Tracing_garbage_collection#Copying_vs._mark-and-sweep_vs._mark-and-don.27t-sweep
-
-Fortunately, we aren't the first people to tackle this. If you're familiar with
-[Lua's C API][lua], you'll find Pigeon's similar.
+If you know [Lua's C API][lua], you will not get lost.
 
 [lua]: https://www.lua.org/pil/24.html
 
-### Performance and safety
-
-When code is safely snuggled within the confines of the VM, it's pretty safe.
-Method calls are dynamically checked and generate runtime errors which can be
-caught and handled. The stack grows if it gets close to overflowing. In general,
-when you're within Pigeon code, it tries very hard to avoid crashing and burning.
-
-This is why you use a high level language after all&mdash;it's safer and more
-productive than C. C, meanwhile, really assumes you know what you're doing. You
-can cast pointers in invalid ways, misinterpret bits, use memory after freeing
-it, etc. What you get in return is blazing performance. Many of the reasons C is
-fast are because it takes all the governors and guardrails off.
-
-Pigeon's embedding API defines the border between those worlds, and takes on some
-of the characteristics of C. When you call any of the embedding API functions,
-it assumes you are calling them correctly. If you invoke a Pigeon method from C
-that expects three arguments, it trusts that you gave it three arguments.
-
-In debug builds, Pigeon has assertions to check as many things as it can, but in
-release builds, Pigeon expects you to do the right thing. This means you need to
-take care when using the embedding API, just like you do in all C code you
-write. In return, you get an API that is quite fast.
+Inside the VM, method calls are checked and fibers can catch errors. On
+this side of `pigeon.h`, the host is C. Debug builds assert. Release
+builds trust you. Take care. You get speed back.
 
 ## Including Pigeon
 
-There are two ways to get the Pigeon VM into your program:
-
-1. **Link to the static or shared library.** When you [build Pigeon][build],
-   CMake writes the libraries to `build/lib`. Installed CMake packages provide
-   the `Pigeon::pigeon` target.
-
-2. **Include the source directly in your application.** Add the C11 sources in
-   `src/vm` and their required dependencies to your project.
+1. **Link the library.** CMake writes `build/lib`. Installed packages
+   export `Pigeon::pigeon`.
+2. **Compile `src/vm` into the host.** C11. Linux stdlib wants `liburing`.
 
 [build]: ../getting-started.html
-
-Add `src/include` to your include path so you can find `pigeon.h`:
 
 <pre class="snippet" data-lang="c">
 #include "pigeon.h"
 </pre>
 
-On Unix-like platforms, you may also need to link the system math library,
-[libm][]. Standard-library modules can have additional platform dependencies,
-such as `liburing` on Linux.
+C++ hosts can include `pigeon.hpp`. Unix may need `libm`.
 
-[libm]: https://en.wikipedia.org/wiki/C_mathematical_functions#libm
-
-C++ hosts can include the wrapper header:
+## Creating a VM
 
 <pre class="snippet" data-lang="c">
-#include "pigeon.hpp"
-</pre>
-
-## Creating a Pigeon VM
-
-Once you've integrated the code into your executable, you need to create a
-virtual machine. To do that, you create a `PigeonConfiguration` object and
-initialize it.
-
-<pre class="snippet" data-lang="c">
-    PigeonConfiguration config;
-    pigeonInitConfiguration(&config);
-</pre>
-
-This gives you a basic configuration that has reasonable defaults for
-everything. We'll [learn more][configuration] about what you can configure later,
-but for now we'll just add the `writeFn`, so that we can print text.
-
-First we need a function that will do something with the output
-that Pigeon sends us from `System.print` (or `System.write`). *Note that it doesn't
-include a newline in the output.*
-
-<pre class="snippet" data-lang="c">
-void writeFn(PigeonVM* vm, const char* text) {
-  printf("%s", text);
-}
-</pre>
-
-And then, we update the configuration to point to it.
-
-<pre class="snippet" data-lang="c">
-  PigeonConfiguration config;
-  pigeonInitConfiguration(&config);
-    config.writeFn = &writeFn;
-</pre>
-
-[configuration]: configuring-the-vm.html
-
-With this ready, you can create the VM:
-
-<pre class="snippet" data-lang="c">
+PigeonConfiguration config;
+pigeonInitConfiguration(&config);
+config.writeFn = writeFn;
+config.errorFn = errorFn;
 PigeonVM* vm = pigeonNewVM(&config);
 </pre>
 
-This allocates memory for a new VM and initializes it. The Pigeon C implementation
-has no global state, so every single bit of data Pigeon uses is bundled up inside
-a PigeonVM. You can have multiple Pigeon VMs running independently of each other
-without any problems, even concurrently on different threads.
+Always call `pigeonInitConfiguration` first. New fields appear. Uninitialized
+function pointers are how you get to enjoy a random crash.
 
-`pigeonNewVM()` stores its own copy of the configuration, so after calling it, you
-can discard the PigeonConfiguration struct you filled in. Now you have a live
-VM, waiting to run some code!
+No global interpreter state. Multiple VMs are fine, including on different
+threads, as long as you do not share one VM across threads.
 
-## Executing Pigeon code
+`writeFn` is what `System.print` talks to. It does not add a newline.
 
-You execute a string of Pigeon source code like so:
+## Running code
 
 <pre class="snippet" data-lang="c">
 PigeonInterpretResult result = pigeonInterpret(
@@ -154,55 +62,30 @@ PigeonInterpretResult result = pigeonInterpret(
     "System.print(\"I am running in a VM!\")");
 </pre>
 
-The string is a series of one or more statements separated by newlines. Pigeon
-copies the string, so you can free it after calling this. When you call
-`pigeonInterpret()`, Pigeon first compiles your source to bytecode. If an error
-occurs, it returns immediately with `PIGEON_RESULT_COMPILE_ERROR`.
-
-Otherwise, Pigeon spins up a new [fiber][] and executes the code in that. Your
-code can in turn spawn whatever other fibers it wants. It keeps running fibers
-until they all complete or one [suspends].
+Compile, then run on a new [fiber][]. `PIGEON_RESULT_COMPILE_ERROR` if the
+source is junk. `PIGEON_RESULT_RUNTIME_ERROR` if a fiber blows up and
+nobody `try`s it. `PIGEON_RESULT_SUCCESS` otherwise.
 
 [fiber]: ../concurrency.html
-[suspends]: ../modules/core/fiber.html#fiber.suspend()
 
-If a [runtime error][] occurs (and another fiber doesn't handle it), Pigeon aborts
-fibers all the way back to the main one and returns `PIGEON_RESULT_RUNTIME_ERROR`.
-Otherwise, when the last fiber successfully returns, it returns
-`PIGEON_RESULT_SUCCESS`.
+All `pigeonInterpret` calls share a main module, like a REPL session.
+Top-level names stick around.
 
-[runtime error]: ../error-handling.html
-
-All code passed to `pigeonInterpret()` runs in a special "main" module. That way,
-top-level names defined in one call can be accessed in later ones. It's similar
-to a REPL session.
-
-## Shutting down a VM
-
-Once the party is over and you're ready to end your relationship with a VM, you
-need to free any memory it allocated. You do that like so:
+## Shutting down
 
 <pre class="snippet" data-lang="c">
 pigeonFreeVM(vm);
 </pre>
 
-After calling that, you obviously cannot use the `PigeonVM*` you passed to it
-again. It's dead.
-
-Note that Pigeon will yell at you if you still have any live [PigeonHandle][handle]
-objects when you call this. This makes sure you haven't lost track of any of
-them (which leaks memory) and you don't try to use any of them after the VM has
-been freed.
+Live [handles][handle] at free time make the VM yell. That is a leak
+detector. Listen to it.
 
 ## A complete example
 
-Below is a complete example of the above. A corresponding host program is in
-`example/embedding/main.c`.
+Also in `example/embedding/main.c`.
 
 <pre class="snippet" data-lang="c">
-// For more details, see the Pigeon embedding guide.
-
-#include &lt;stdio.h>
+#include &lt;stdio.h&gt;
 #include "pigeon.h"
 
 static void writeFn(PigeonVM* vm, const char* text)
@@ -233,11 +116,10 @@ void errorFn(PigeonVM* vm, PigeonErrorType errorType,
 
 int main()
 {
-
   PigeonConfiguration config;
   pigeonInitConfiguration(&config);
-    config.writeFn = &writeFn;
-    config.errorFn = &errorFn;
+  config.writeFn = &writeFn;
+  config.errorFn = &errorFn;
   PigeonVM* vm = pigeonNewVM(&config);
 
   const char* module = "main";
@@ -255,12 +137,13 @@ int main()
   }
 
   pigeonFreeVM(vm);
-
 }
 </pre>
 
 [handle]: slots-and-handles.html#handles
 
-Next, we'll learn to make that VM do useful stuff...
+Next: slots, handles, calling both directions, foreign bytes,
+[configuring the VM](configuring-the-vm.html) — including `objectNumberFn`
+for `#123` and the default-export callbacks.
 
 <a class="right" href="slots-and-handles.html">Slots and Handles &rarr;</a>

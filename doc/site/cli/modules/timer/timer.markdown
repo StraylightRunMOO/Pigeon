@@ -1,12 +1,13 @@
 ^title Timer Class
 
-## Static Method
+Wren CLI: `Timer.sleep(milliseconds)` paused the current fiber.
 
-### Timer.**sleep**(milliseconds)
+Pigeon:
 
-Suspends the current fiber for the given number of milliseconds. It is a runtime error if this is not a non-negative number.
+<pre class="snippet">
+import "time" for Time, Duration, Timer
+Time.sleep(0.25)   // seconds, including fractions
+</pre>
 
-This method is often used in conjunction with the Scheduler class which runs any scheduled tasks in separate fibers whilst the current fiber is sleeping.
-
-Note that this method also suspends the System.clock method which will not give the correct running time for a program as a result.
-
+`time.Timer` is a stdlib type for measuring elapsed time, not a sleep
+primitive. See `src/std/time/time.pg`.

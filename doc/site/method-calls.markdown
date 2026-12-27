@@ -1,197 +1,99 @@
 ^title Method Calls
 
-Pigeon is deeply object oriented, so most code consists of invoking methods on
-objects, usually something like this:
+Most of the language is sending a message to an object.
 
 <pre class="snippet">
 System.print("Heyoo!") //> Heyoo!
-</pre>
-
-You have a *receiver* expression (here `System`) followed by a `.`, then a name
-(`print`) and an argument list in parentheses (`("Heyoo!")`). Multiple arguments
-are separated by commas:
-
-<pre class="snippet">
 list.insert(3, "item")
 </pre>
 
-The argument list can also be empty:
-
-<pre class="snippet">
-list.clear()
-</pre>
-
-The VM executes a method call like so:
-
-1. Evaluate the receiver and arguments from left to right.
-2. Look up the method on the receiver's [class][].
-3. Invoke it, passing in the argument values.
+Receiver, dot, name, arguments. Evaluate left to right. Look the method up
+on the receiver's [class][]. Run it. Repeat until the loft is empty.
 
 [class]: classes.html
 
 ## Signature
 
-Unlike most other dynamically-typed languages, in Pigeon a class can have multiple
-methods with the same *name*, as long as they have different *signatures*. The
-signature includes the method's name along with the number of arguments it
-takes. In technical terms, this means you can *overload by arity*.
-
-For example, the [Random][] class has two methods for getting a random integer.
-One takes a minimum and maximum value and returns a value in that range. The
-other only takes a maximum value and uses 0 as the minimum:
-
-[random]: modules/random/random.html
+Name plus arity. You can overload by argument count. Two methods named
+`int` with different arities are two methods, not one method with a pile of
+`if`s.
 
 <pre class="snippet">
+import "math/random" for Random
 var random = Random.new()
 random.int(3, 10)
 random.int(4)
 </pre>
 
-In a language like Python or JavaScript, these would both call a single `int()`
-method, which has some kind of "optional" parameter. The body of the method
-figures out how many arguments were passed and uses control flow to handle the
-two different behaviors. That means first parameter represents "max unless
-another parameter was passed, in which case it's min". 
+The compiler sees the argument count. It emits a call to `int(_,_)` or
+`int(_)`. No runtime "did they pass min" branch. Wren did this. We kept it.
 
-This type of 'variadic' code isn't ideal, so Pigeon doesn't encourage it.
+## Zero-arg calls
 
-In Pigeon, these are calls to two entirely separate methods, `int(_,_)` and
-`int(_)`. This makes it easier to define "overloads" like this since you don't
-need optional parameters or any kind of control flow to handle the different
-cases.
-
-It's also faster to execute. Since we know how many arguments are passed at
-compile time, we can compile this to directly call the right method and avoid
-any "if I got two arguments do this..." runtime work.
-
-## Getters
-
-Some methods exist to expose a stored or computed property of an object. These
-are *getters* and have no parentheses:
+Wren wanted empty `()` on methods that do work and a bare name on getters.
+Pigeon house style: skip the empty pair. Define the method as a getter.
 
 <pre class="snippet">
-"string".count    //> 6
-(1..10).min       //> 1
-1.23.sin          //> 0.9424888019317
-[1, 2, 3].isEmpty //> false
+class Loft {
+  open { "doors open" }
+}
+
+System.print(Loft.new().open) //> doors open
 </pre>
 
-A getter is *not* the same as a method with an empty argument list. The `()` is
-part of the signature, so `count` and `count()` have different signatures.
-Unlike Ruby's optional parentheses, Pigeon wants to make sure you call a getter
-like a getter and a `()` method like a `()` method. These don't work:
-
-<pre class="snippet">
-"string".count()
-[1, 2, 3].clear
-</pre>
-
-If you're defining some member that doesn't need any parameters, you need to
-decide if it should be a getter or a method with an empty `()` parameter list.
-The general guidelines are:
-
-*   If it modifies the object or has some other side effect, make it a method:
-
-<pre class="snippet">
-list.clear()
-</pre>
-
-*   If the method supports multiple arities, make the zero-parameter case a `()`
-    method to be consistent with the other versions:
-
-<pre class="snippet">
-Fiber.yield()
-Fiber.yield("value")
-</pre>
-
-*   Otherwise, it can probably be a getter.
+`obj.method` and `obj.method()` are still different signatures. `count` is
+not `count()`. Core still has a few Wren-era `clear()` primitives that want
+the parens. New code should not.
 
 ## Setters
 
-A getter lets an object expose a public "property" that you can *read*.
-Likewise, a *setter* lets you write to a property:
+`name=(_)` is a method. The `=` is in the signature, so a getter and a
+setter can share a name.
 
 <pre class="snippet">
-person.height = 74 // Grew up!
+person.height = 74
 </pre>
-
-Despite the `=`, this is just another syntax for a method call. From the
-language's perspective, the above line is just a call to the `height=(_)`
-method on `person`, passing in `74`.
-
-Since the `=(_)` is in the setter's signature, an object can have both a getter
-and setter with the same name without a collision. Defining both lets you
-provide a read/write property.
 
 ## Operators
 
-Pigeon has most of the same operators you know and love with the same precedence
-and associativity. We have three prefix operators:
-
-<pre class="snippet">
-! ~ -
-</pre>
-
-They are just method calls on their operand without any other arguments. An
-expression like `!possible` means "call the `!` method on `possible`".
-
-We also have a slew of infix operators&mdash;they have operands on both sides.
-They are:
+Prefix: `! ~ -`. Infix:
 
 <pre class="snippet">
 * / % + - .. ... << >> < <= > >= == != & ^ | is
 </pre>
 
-Like prefix operators, they are all funny ways of writing method calls. The left
-operand is the receiver, and the right operand gets passed to it. So `a + b` is
-semantically interpreted as "invoke the `+(_)` method on `a`, passing it `b`".
+They are method calls. `a + b` means `a.+(_)(b)`. `-` is both prefix and
+infix (`-` vs `-(_)`). `..` and `...` build [ranges][]. `is` is a type test;
+[Object][] implements it, you can override it for mocks.
 
-Note that `-` is both a prefix and an infix operator. Since they have different
-signatures (`-` and `-(_)`), there's no ambiguity between them.
+On `Num`, `+ - * /` and `< > <= >=` are dedicated opcodes with a Num/Num
+fast path. Anything else falls back to the method. Wren always paid for the
+method.
 
-Most of these are probably familiar already. The `..` and `...` operators are
-"range" operators. The number type implements those to create [range][]
-objects, but they are method calls like other operators.
-
-[range]: values.html#ranges
-
-The `is` keyword is a "type test" operator. The base [Object][] class implements
-it to tell if an object is an instance of a given class. You'll rarely need to,
-but you can override `is` in your own classes. That can be useful for things
-like mocks or proxies where you want an object to masquerade as a certain class.
-
+[ranges]: values.html#ranges
 [object]: modules/core/object.html
 
 ## Subscripts
 
-Another familiar syntax from math is *subscripting* using square brackets
-(`[]`). It's handy for working with collection-like objects. For example:
+`[_]` and `[_]=(_)`. Multiple indexes are legal.
 
 <pre class="snippet">
-list[0]    // Get the first item in a list.
-map["key"] // Get the value associated with "key".
-</pre>
-
-You know the refrain by now. In Pigeon, these are method calls. In the above
-examples, the signature is `[_]`. Subscript operators may also take multiple
-arguments, which is useful for things like multi-dimensional arrays:
-
-<pre class="snippet">
+list[0]
+map["key"] = "value"
 matrix[3, 5]
 </pre>
 
-These examples are subscript "getters", and there are also
-corresponding *subscript setters*:
+## Calling a function
+
+`f()` is `f.call()`. Wren made you type `.call` every time. We didn't.
 
 <pre class="snippet">
-list[0] = "item"
-map["key"] = "value"
+var add = fn (a, b) { a + b }
+System.print(add(2, 3))      //> 5
+System.print(add.call(2, 3)) //> 5
 </pre>
 
-These are equivalent to method calls whose signature is `[_]=(_)` and whose
-arguments are both the subscript (or subscripts) and the value on the right-hand
-side.
+Any class that implements `call` can be invoked the same way.
 
 <br><hr>
 <a class="right" href="control-flow.html">Control Flow &rarr;</a>

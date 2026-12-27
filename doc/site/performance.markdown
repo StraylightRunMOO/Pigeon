@@ -1,11 +1,13 @@
 ^title Performance
 
-The benchmark table below preserves historical measurements of this VM. It is
-not a current Pigeon benchmark; the implementation notes that follow describe
-the architecture.
+Historical loft records from this VM's Wren days. Not a current timing
+sheet. Reproduce work from
+[`test/benchmark/`](https://github.com/StraylightRunMOO/pigeon/tree/master/test/benchmark).
 
-**Shorter bars are better.** Each benchmark was run ten times and the best time
-was kept.
+Pigeon adds numeric opcodes for `+ - * /` and comparisons, and a
+monomorphic `CALL_*` cache. Those are not in the bars below.
+
+**Shorter bars are better.** Ten runs, best time kept.
 
 <h3>Method Call</h3>
 <table class="chart">
@@ -87,9 +89,6 @@ The historical measurements were made on a MacBook Pro 2.3 GHz Intel Core i7
 with 16 GB of 1,600 MHz DDR3 RAM, against Lua 5.2.3, LuaJIT 2.0.2, Python 2.7.5,
 Python 3.3.4, and Ruby 2.0.0p247. LuaJIT was run with its JIT disabled.
 
-The current benchmark harness and programs are in
-[`test/benchmark`](https://github.com/StraylightRunMOO/pigeon/tree/main/test/benchmark).
-
 ## Why is Pigeon fast?
 
 Languages come in four rough performance buckets, from slowest to fastest:
@@ -112,9 +111,8 @@ on client hardware, as the success of the listed languages shows. Languages in
 the third bucket are quite fast, but their implementations are breathtakingly
 complex, often rivaling that of compilers for statically-typed languages.
 
-Pigeon is in the second bucket. If you want a simple implementation that's fast
-enough for real use, this is the sweet spot. In addition, Pigeon has a few tricks
-up its sleeve:
+Pigeon is in the second bucket. Fast enough for real use, simple enough to
+read. A few extra tricks on top of the Wren baseline:
 
 ### A compact value representation
 
@@ -212,6 +210,20 @@ Using computed gotos gives you a separate branch point at the end of each
 instruction. Each gets its own branch prediction, which often succeeds since
 some instruction pairs are more common than others. In my rough testing, this
 makes a 5-10% performance difference.
+
+### Numeric opcodes
+
+Wren implemented `+ - * /` and comparisons as method calls every time.
+Pigeon emits dedicated opcodes. Num/Num stays on a fast path. Anything else
+falls back to `+(_)`, `*(_)`, and friends. Arithmetic in a loop stops
+looking up `+` on `Num`.
+
+### Monomorphic call cache
+
+`CALL_*` remembers the last class that landed there. Same class next time,
+skip the lookup. Different class, pay for the miss and remember the new
+one. Polymorphic call sites still work. They just do not get a fancy
+inline cache. Yet.
 
 ### A single-pass compiler
 

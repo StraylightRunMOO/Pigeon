@@ -1,61 +1,78 @@
 ^title Getting Started
 
-## Trying out the language
+Three doors. Pick one.
 
- * **In your browser.** Try Pigeon [right here](./try/).
- * **On your computer.** Build the [Pigeon CLI](cli) to run scripts and use the
-   standard library.
- * **Embedded in your code.** Build the VM as a library and read the
+ * **Browser.** The [playground](./try/) compiles in WASM. No install, no
+   excuses.
+ * **Machine.** Build the [CLI](cli). Run `.pg` files. Import the stdlib.
+ * **Host.** Link `libpigeon`, include `pigeon.h`, read the
    [embedding guide](embedding).
 
-Once you have somewhere to explore, [learn the language](syntax.html).
+Then [learn the language](syntax.html). It is not large.
 
 ---
 
-## Building Pigeon
+## Build
 
-Pigeon requires CMake 3.15 or later and a C11 compiler. Linux builds of the
-standard library also require `liburing`.
+CMake 3.15+, a C11 compiler. Linux also wants `liburing` (`liburing-dev`).
 
 <pre class="snippet" data-lang="bash">
+git clone https://github.com/StraylightRunMOO/pigeon.git
+cd pigeon
 cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+cmake --build build -j$(nproc)
 </pre>
 
-Build outputs are written below `build/`:
+What falls out of `build/`:
 
 * **Static library:** `lib/libpigeon.a` (`pigeon.lib` on Windows).
-* **Shared library:** `lib/libpigeon.so` on Linux, `lib/libpigeon.dylib` on
-  macOS, or the platform-equivalent DLL on Windows.
+* **Shared library:** `lib/libpigeon.so`, `.dylib`, or the local DLL dialect.
 * **CLI:** `bin/pigeon`.
 * **Test harness:** `bin/pigeon_test`.
 
-Run a script or start the interactive interpreter:
+Run a script or sit down at the REPL:
 
 <pre class="snippet" data-lang="bash">
 ./build/bin/pigeon example/hello.pg
 ./build/bin/pigeon
 </pre>
 
-Run the test suite with:
+If `example/hello.pg` prints `Hello, world!`, the bird left the loft.
+
+The suite:
 
 <pre class="snippet" data-lang="bash">
 python3 util/test.py
 </pre>
 
+The runner looks for `pigeon_test` under `build/bin/` or `build-rel/bin/`.
+Missing binary means you skipped the build.
+
+Library-only tree:
+
+<pre class="snippet" data-lang="bash">
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
+cmake --build build -j$(nproc)
+</pre>
+
+Wren used Premake. We don't.
+
 ## Embed the VM
 
-The Pigeon Virtual Machine executes Pigeon source code and is designed to be
-[embedded](embedding) in a larger host application. Link against the static or
-shared library, add `src/include` to your include path, and include `pigeon.h`.
-CMake consumers can use `find_package(Pigeon)` and link to `Pigeon::pigeon`.
+Link the static or shared library, put `src/include` on the include path,
+`#include "pigeon.h"`. CMake consumers:
 
-You can also compile the VM sources from `src/vm` directly into your application.
-For an amalgamated source build, generate `build/pigeon.c`:
+<pre class="snippet" data-lang="cmake">
+find_package(Pigeon REQUIRED)
+target_link_libraries(my_app PRIVATE Pigeon::pigeon)
+</pre>
+
+Or compile `src/vm` into the host. For one file to throw at the compiler:
 
 <pre class="snippet" data-lang="bash">
 python3 util/generate_amalgamation.py > build/pigeon.c
 </pre>
 
-See [BUILD.md](../../BUILD.md) for build options, installation, and platform
-notes.
+[BUILD.md](https://github.com/StraylightRunMOO/pigeon/blob/master/BUILD.md)
+has the knobs, the install layout, and the Windows generators. The
+[embedding guide](embedding) is the rest of the tour.

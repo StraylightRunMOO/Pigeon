@@ -1,7 +1,7 @@
 ^title Fn Class
 
-A first class function&mdash;an object that wraps an executable chunk of code.
-[Here][functions] is a friendly introduction.
+A first-class function. Create with `fn`. Call with `f()` or `f.call()`.
+Wren required `Fn.new` and `.call`. [Tour][functions].
 
 [functions]: ../../functions.html
 

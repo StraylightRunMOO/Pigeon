@@ -1,34 +1,42 @@
 ^title Pigeon CLI Usage
 
----
-
-Build the CLI with CMake:
-
 <pre class="snippet" data-lang="bash">
 cmake -B build
 cmake --build build --target pigeon_cli
 </pre>
 
-The resulting executable is `build/bin/pigeon` (`pigeon.exe` on Windows).
+The binary is `build/bin/pigeon` (`pigeon.exe` on Windows).
 
-### Interactive mode
+### REPL
 
-Run `pigeon` without arguments to start the interactive interpreter. Enter code
-at the prompt and use Ctrl-C or Ctrl-D to exit.
-
-<pre class="snippet">
-System.print("Hello, world!")
-</pre>
-
-Or try a loop:
+No arguments. Type code. Ctrl-C or Ctrl-D to leave. Dot commands: `.help`,
+`.quit`, `.clear`, `.reset`.
 
 <pre class="snippet">
-for (i in 1..10) System.print("Counting up %(i)")
+pigeon> 2 + 2
+4
+pigeon> var add = fn (a, b) { a + b }
+pigeon> add(2, 3)
+5
 </pre>
 
-### Running scripts
+### Scripts
 
-Pass a `.pg` source file to the executable. Create `my_script.pg`:
+Pass a `.pg` file. Arguments after the path are `os.args`.
+
+<pre class="snippet">
+import "os" for os
+System.print(os.args)
+</pre>
+
+<pre class="snippet" data-lang="bash">
+./build/bin/pigeon my_script.pg
+./build/bin/pigeon my_script.pg -- extra
+</pre>
+
+Wren called this `Process.arguments`. That class is gone.
+
+A tiny Mandelbrot, because every language needs one:
 
 <pre class="snippet">
 for (yPixel in 0...24) {
@@ -50,11 +58,3 @@ for (yPixel in 0...24) {
   System.print("")
 }
 </pre>
-
-Now run:
-
-<pre class="snippet" data-lang="bash">
-./build/bin/pigeon my_script.pg
-</pre>
-
-Arguments after the script path are available through the `Process` class.

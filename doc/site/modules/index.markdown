@@ -1,33 +1,62 @@
 ^title Modules
 
-Pigeon comes with two kinds of modules, the core module (built-in),
-and a few optional modules that the host embedding Pigeon can enable.
+Three shelves.
 
-## Core module
+**Core** is wired into the VM. Every module gets it. No `import`. Numbers,
+strings, lists, fibers, the rest of the language.
 
-The core module is built directly into the VM and is implicitly
-imported by every other module. You don't need to `import` anything to use it.
-It contains objects and types for the language itself like [numbers][] and [strings][].
+**Stdlib** is importable. Lowercase paths, PascalCase types. The CLI
+registers it. An embedded host can too. A naked `PigeonVM` does not grow
+files and sockets by magic.
 
-Because Pigeon is designed for [embedding in applications][embedding], its core
-module is minimal and is focused on working with objects within Pigeon. For
-stuff like file IO, graphics, etc., it is up to the host application to provide
-interfaces for this.
+**Optional** is the old Wren-era pair: `meta` and `import "random"`
+(WELL512). New code wants `math/random`.
 
-[numbers]: core/num.html
-[strings]: core/string.html
+## Core
 
-## Optional modules
+[Bool](core/bool.html) · [Class](core/class.html) · [Fiber](core/fiber.html)
+· [Fn](core/fn.html) · [List](core/list.html) · [Map](core/map.html) ·
+[Null](core/null.html) · [Num](core/num.html) · [Object](core/object.html) ·
+[Range](core/range.html) · [Sequence](core/sequence.html) ·
+[String](core/string.html) · [System](core/system.html)
 
-Optional modules are available in the Pigeon project, but whether they are included is up to the host.
-They are written in Pigeon and C, with no external dependencies, so including them in
-your application is as easy as a simple compile flag.
+## Stdlib
 
-Since they aren't *needed* by the VM itself to function, you can
-disable some or all of them, so check if your host has them available.
+Go-style modules. Bare names (`"fs"`, not `"pigeon/fs"`). Default export
+when you omit `for`. Wildcard with `for *`.
 
-So far there are a few optional modules:
+<pre class="snippet">
+import "fs" for File
+import "encoding/json" for Json
+File.write("out.json", Json.encode({"ok": true}))
+</pre>
 
-* [meta docs](meta)
-* [random docs](random)
+<table class="from-wren">
+  <tbody>
+    <tr><th>Import</th><th>Default export</th><th>Types</th></tr>
+    <tr><td><code>io</code></td><td><code>io</code></td><td><code>Reader</code>, <code>Writer</code>, <code>Pipe</code></td></tr>
+    <tr><td><code>fs</code></td><td><code>fs</code></td><td><code>File</code></td></tr>
+    <tr><td><code>os</code></td><td><code>os</code></td><td><code>Stdin</code>, <code>Stdout</code>, <code>Stderr</code></td></tr>
+    <tr><td><code>strconv</code></td><td><code>strconv</code></td><td><code>Atoi</code>, <code>Atof</code>, <code>Itoa</code>, <code>Ftoa</code></td></tr>
+    <tr><td><code>time</code></td><td><code>Time</code></td><td><code>Time</code>, <code>Duration</code>, <code>Timer</code></td></tr>
+    <tr><td><code>math</code></td><td><code>math</code></td><td><code>Stats</code>, constants</td></tr>
+    <tr><td><code>math/random</code></td><td><code>Random</code></td><td><code>Random</code>, <code>RandomState</code></td></tr>
+    <tr><td><code>strings</code></td><td><code>strings</code></td><td><code>Builder</code></td></tr>
+    <tr><td><code>meta</code></td><td><code>meta</code></td><td><code>Meta</code></td></tr>
+    <tr><td><code>meta/reflection</code></td><td><code>reflection</code></td><td><code>ClassInfo</code>, <code>MethodInfo</code></td></tr>
+    <tr><td><code>encoding/json</code></td><td><code>Json</code></td><td><code>Json</code></td></tr>
+  </tbody>
+</table>
 
+Wren's CLI host had `io` File/Directory, `os` Process, `scheduler`, and
+`timer` as optional CLI modules. Pigeon folded that work into the stdlib
+above. There is no `Process` class. Command-line arguments are `os.args`.
+There is no `Scheduler`. Fibers plus `time` are the story.
+
+Walkthrough: [`example/stdlib/demo.pg`](https://github.com/StraylightRunMOO/pigeon/blob/master/example/stdlib/demo.pg).
+Module notes: [`src/std/README.md`](https://github.com/StraylightRunMOO/pigeon/blob/master/src/std/README.md).
+
+## Optional
+
+* [meta](meta) — `Meta.eval`, compile from a string.
+* [random](random) — WELL512, `import "random"`. Prefer `math/random`.

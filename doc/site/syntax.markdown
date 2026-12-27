@@ -1,57 +1,44 @@
 ^title Syntax
 
-Pigeon's syntax is designed to be familiar to people coming from C-like languages
-while being a bit simpler and more streamlined.
+C-like enough that your fingers will not revolt. Smaller than the languages
+it is stealing from.
 
-Scripts are stored in plain text files with a `.pg` file extension. Pigeon does
-not compile ahead of time: programs are run directly from source, from top to
-bottom like a typical scripting language. (Internally, programs are compiled to
-bytecode for [efficiency][], but that's an implementation detail.)
+Scripts are `.pg` files. Wren used `.wren`. The VM compiles to bytecode on
+the way in; you do not babysit a compile step. Point the CLI at a file. It
+runs top to bottom.
 
 [efficiency]: performance.html
 
 ## Comments
 
-Line comments start with `//` and end at the end of the line:
+Line comments start with `//` and die at newline:
 
 <pre class="snippet">
 // This is a comment.
 </pre>
 
-Block comments start with `/*` and end with `*/`. They can span multiple lines:
-
-<pre class="snippet">
-/* This
-   is
-   a
-   multi-line
-   comment. */
-</pre>
-
-Unlike C, block comments can nest in Pigeon:
+Block comments start with `/*` and end with `*/`. They nest. That is the
+whole point: you can comment out a block that already has comments in it.
 
 <pre class="snippet">
 /* This is /* a nested */ comment. */
 </pre>
 
-This is handy because it lets you easily comment out an entire block of code,
-even if the code already contains block comments.
-
 ## Reserved words
 
-One way to get a quick feel for a language's style is to see what words it
-reserves. Here's what Pigeon has:
-
 <pre class="snippet">
-as break class construct continue else false for foreign if import
+as break class construct continue else false fn for foreign if import
 in is null return static super this true var while
 </pre>
 
+`fn` is new. Wren spelled closures `Fn.new { |args| ... }`. We got tired of
+that.
+
 ## Identifiers
 
-Naming rules are similar to other programming languages. Identifiers start with
-a letter or underscore and may contain letters, digits, and underscores. Case
-is sensitive.
+Letter or underscore, then letters, digits, underscores. Case-sensitive.
+Leading `_` is a [field](classes.html#fields). Two underscores is a static
+field.
 
 <pre class="snippet">
 hi
@@ -62,96 +49,42 @@ abc123
 ALL_CAPS
 </pre>
 
-Identifiers that start with underscore (`_`) are special in Pigeon. They are used
-to indicate [fields](classes.html#fields) in classes.
-
 ## Newlines
 
-Newlines (`\n`) are meaningful in Pigeon. They are used to separate statements:
+Newlines separate statements. A newline after a token that cannot end a
+statement is ignored, so you can wrap a call without a backslash religion.
 
 <pre class="snippet">
-// Two statements:
-System.print("hi") // Newline.
-System.print("bye")
-</pre>
-
-Sometimes, though, a statement doesn't fit on a single line and jamming a
-newline in the middle would trip it up. To handle that, Pigeon has a very simple
-rule: It ignores a newline following any token that can't end a statement.
-
-<pre class="snippet">
-System.print( // Newline here is ignored.
+System.print("hi")
+System.print( // this newline is noise
     "hi")
 </pre>
 
-In practice, this means you can put each statement on its own line and wrap
-them across lines as needed without too much trouble.
-
 ## Blocks
 
-Pigeon uses curly braces to define *blocks*. You can use a block anywhere a
-statement is allowed, like in [control flow](control-flow.html) statements.
-[Method](classes.html#methods) and [function](functions.html) bodies are also
-blocks. For example, here we have a block for the then case, and a single
-statement for the else:
+Curly braces. Methods, functions, `if`, `while`, `for`. Two shapes:
 
-<pre class="snippet">
-if (happy && knowIt) {
-  hands.clap()
-} else System.print("sad")
-</pre>
-
-Blocks have two similar but not identical forms. Typically, blocks contain a
-series of statements like:
+A block with a newline after `{` is a statement list. Method and function
+bodies of this form return `null` unless you `return` something.
 
 <pre class="snippet">
 {
   System.print("one")
   System.print("two")
-  System.print("three")
 }
 </pre>
 
-Blocks of this form when used for method and function bodies automatically
-return `null` after the block has completed. If you want to return a different
-value, you need an explicit `return` statement.
-
-However, it's pretty common to have a method or function that just evaluates and
-returns the result of a single expression. Some other languages use `=>` to
-define these. Pigeon uses:
+No newline after `{` (or after the parameter list) means a single expression,
+returned automatically:
 
 <pre class="snippet">
 { "single expression" }
 </pre>
 
-If there is no newline after the `{` (or after the parameter list in a
-[function](functions.html)), then the block may only contain a single
-expression, and it automatically returns the result of it. It's exactly the same
-as doing:
+Same as `{ return "single expression" }`. Statements are not allowed in this
+form. Want a one-statement body? Put a newline in.
 
-<pre class="snippet">
-{
-  return "single expression"
-}
-</pre>
-
-Statements are not allowed in this form (since they don't produce values), which
-means nothing starting with `class`, `for`, `if`, `import`,  `return`,
-`var`, or `while`. If you want a block that contains a single statement,
-put a newline in there:
-
-<pre class="snippet">
-{
-  if (happy) {
-    System.print("I'm feelin' it!")
-  }
-}
-</pre>
-
-Using an initial newline after the `{` does feel a little weird or magical, but
-newlines are already significant in Pigeon, so it's not totally unreasonable. The nice
-thing about this syntax as opposed to something like `=>` is that the *end* of
-the block has an explicit delimiter. That helps when chaining:
+The explicit closer is why chaining does not need `=>`:
 
 <pre class="snippet">
 numbers.map {|n| n * 2 }.where {|n| n < 100 }
@@ -159,17 +92,8 @@ numbers.map {|n| n * 2 }.where {|n| n < 100 }
 
 ## Precedence and Associativity
 
-We'll talk about Pigeon's different expression forms and what they mean in the
-next few pages. But if you want to see how they interact with each other
-grammatically, here's the whole table.
-
-It shows which expressions have higher *precedence*&mdash;which ones bind more
-tightly than others&mdash;and their *associativity*&mdash;how a series of the
-same kind of expression is ordered. Pigeon mostly follows C, except that it fixes
-[the bitwise operator mistake][mistake]. The full precedence table, from
-tightest to loosest, is:
-
-[mistake]: http://www.lysator.liu.se/c/dmr-on-or.html
+Mostly C, with the bitwise operators in the order they should have been.
+Tightest to loosest:
 
 <table class="precedence">
   <tbody>
@@ -283,6 +207,9 @@ tightest to loosest, is:
     </tr>
   </tbody>
 </table>
+
+On `Num`, `+ - * /` and comparisons are opcodes first, methods if the types
+do not cooperate. Everything else is a method call. Always was.
 
 <br><hr>
 <a class="right" href="values.html">Values &rarr;</a>

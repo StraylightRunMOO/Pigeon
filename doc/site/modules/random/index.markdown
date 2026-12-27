@@ -1,10 +1,8 @@
 ^title Module "random"
 
-This module provides a simple, fast pseudo-random number generator.
+WELL512. Wren-compat. `import "random"`. Optional;
+`PIGEON_OPT_RANDOM=0` strips it.
 
-It is an optional module. You can omit it from your application by setting the
-preprocessor constant `PIGEON_OPT_RANDOM` to `0`.
-
-It contains a single class:
+New code wants `import "math/random"`.
 
 * [Random](random.html)

@@ -1,7 +1,8 @@
 ^title Historical Q & A
 
-This page preserves the upstream author's design rationale. Pigeon inherits
-this architecture. The first-person history below is from that earlier project.
+Archive. Bob Nystrom's design notes from Wren. Pigeon still sits on this
+architecture. The first person below is his. For what changed, see
+[the front page](index.html).
 
 ## Why did you create Wren?
 

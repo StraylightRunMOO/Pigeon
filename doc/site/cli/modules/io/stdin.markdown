@@ -1,5 +1,8 @@
 ^title Stdin Class
 
+**Archive.** Wren CLI `io.Stdin`. Pigeon: `os.stdin` is fd 0. Wrap it with
+`io.reader`.
+
 The standard input stream.
 
 ## Static Methods

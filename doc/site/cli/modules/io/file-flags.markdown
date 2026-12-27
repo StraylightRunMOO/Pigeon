@@ -1,5 +1,8 @@
 ^title FileFlags Class
 
+**Archive.** Wren CLI `FileFlags`. Pigeon `File` has `O_RDONLY`, `O_WRONLY`,
+`O_RDWR`, `O_CREATE`, `O_TRUNC`, `O_APPEND` on the class.
+
 Contains constants for the various file flags used to open or create a file.
 These correspond directly to the flags that can be passed to the POSIX
 [`open()`][open] syscall.

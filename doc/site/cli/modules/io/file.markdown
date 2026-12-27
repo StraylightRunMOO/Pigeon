@@ -1,5 +1,8 @@
 ^title File Class
 
+**Archive.** This is Wren CLI `io.File`. Pigeon files are `import "fs" for File`.
+See the [io module note](index.html).
+
 Lets you work with files on the file system. An instance of this class
 represents an open file with a file descriptor.
 

@@ -11,10 +11,10 @@ based on the internal state of the object. The state is initialized from a
 numbers.
 
 
-It must be imported from the [random][] module:
+Wren-compat WELL512. Prefer `import "math/random"` for new code.
 
 <pre class="snippet">
-    import "random" for Random
+import "random" for Random
 </pre>
 
 [random]: ../

@@ -1,9 +1,8 @@
 ^title Module "meta"
 
-This module enables Pigeon to do certain kinds of meta-programming.
-
-It is an optional module. You can omit it from your application by setting the preprocessor constant `PIGEON_OPT_META` to `0`.
-
-It contains a single class:
+Compile Pigeon from Pigeon. Optional. `-DPIGEON_OPT_META=0` to strip it.
+Also available as `import "meta"` from the stdlib host.
 
 * [Meta](meta.html)
+
+New reflection lives in `import "meta/reflection"`.

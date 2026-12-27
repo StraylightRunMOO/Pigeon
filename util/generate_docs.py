@@ -154,10 +154,10 @@ def copy_static():
       dest = os.path.join("build/docs", filename)
       dest_mod = 0
       if os.path.exists(dest):
-        dest_mod = os.path.getmtime('build/docs/style.css')
+        dest_mod = os.path.getmtime(dest)
 
       if source_mod < dest_mod:
-        return
+        continue
 
       shutil.copy2(source, dest)
       print('Copied ' + filename)
@@ -187,6 +187,9 @@ ensure_dir("build/docs")
 
 # Process each markdown file.
 format_files(False)
+
+# GitHub Pages runs Jekyll unless this file exists. We ship HTML as-is.
+open(os.path.join("build/docs", ".nojekyll"), "a").close()
 
 # Watch and serve files.
 if len(sys.argv) == 2 and sys.argv[1] == '--serve':

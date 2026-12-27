@@ -43,6 +43,7 @@ ipch/
 # Extra local CMake trees
 /build-rel
 /build-bench
+/build-wasm
 
 # CMake build artifacts
 CMakeCache.txt

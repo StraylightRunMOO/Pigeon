@@ -1,25 +1,18 @@
 ^title Variables
 
-Variables are named slots for storing values. You define a new variable in Pigeon
-using a `var` statement, like so:
+Named slots. You declare them. The language does not invent them for you.
 
 <pre class="snippet">
 var a = 1 + 2
-</pre>
-
-This creates a new variable `a` in the current scope and initializes it with
-the result of the expression following the `=`. Once a variable has been
-defined, it can be accessed by name as you would expect.
-
-<pre class="snippet">
 var animal = "Slow Loris"
 System.print(animal) //> Slow Loris
 </pre>
 
 ## Scope
 
-Pigeon has true block scope: a variable exists from the point where it is defined
-until the end of the [block](syntax.html#blocks) where that definition appears.
+True block scope. A variable lives from its `var` to the end of the
+[block](syntax.html#blocks) that holds it. Top-level names are the
+[module](modularity.html) exports. Everything else is local.
 
 <pre class="snippet">
 {
@@ -30,11 +23,7 @@ until the end of the [block](syntax.html#blocks) where that definition appears.
 System.print(a) //! "a" doesn't exist anymore.
 </pre>
 
-Variables defined at the top level of a script are *top-level* and are visible
-to the [module](modularity.html) system. All other variables are *local*.
-Declaring a variable in an inner scope with the same name as an outer one is
-called *shadowing* and is not an error (although it's not something you likely
-intend to do much).
+Shadowing an outer name is legal. Redeclaring in the *same* scope is not.
 
 <pre class="snippet">
 var a = "outer"
@@ -43,40 +32,24 @@ var a = "outer"
   System.print(a) //> inner
 }
 System.print(a) //> outer
-</pre>
 
-Declaring a variable with the same name in the *same* scope *is* an error.
-
-<pre class="snippet">
-var a = "hi"
 var a = "again" //! "a" is already declared.
 </pre>
 
 ## Assignment
 
-After a variable has been declared, you can assign to it using `=`
+`=` walks the scope stack. Undefined name is an error. Used as an
+expression, assignment yields the assigned value.
 
 <pre class="snippet">
 var a = 123
 a = 234
-</pre>
-
-An assignment walks up the scope stack to find where the named variable is
-declared. It's an error to assign to a variable that isn't defined. Pigeon
-doesn't roll with implicit variable definition.
-
-When used in a larger expression, an assignment expression evaluates to the
-assigned value.
-
-<pre class="snippet">
-var a = "before"
 System.print(a = "after") //> after
 </pre>
 
-If the left-hand side is some more complex expression than a bare variable name,
-then it isn't an assignment. Instead, it's calling a [setter method][].
+If the left-hand side is not a bare name, it is a [setter][].
 
-[setter method]: method-calls.html#setters
+[setter]: method-calls.html#setters
 
 <br><hr>
 <a class="right" href="functions.html">Functions &rarr;</a>

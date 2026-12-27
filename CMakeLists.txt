@@ -7,7 +7,9 @@ project(Pigeon
 )
 
 include(FetchContent)
-find_package(Threads REQUIRED)
+if(NOT EMSCRIPTEN)
+    find_package(Threads REQUIRED)
+endif()
 
 # Set C standard. C11 is required by Suspenders/Memento.
 set(CMAKE_C_STANDARD 11)
@@ -94,8 +96,11 @@ else()
 endif()
 set(SWIZZ_INCLUDE_DIR "${swizz_SOURCE_DIR}")
 
-set(PIGEON_RUNTIME_LIBS Threads::Threads)
-if(UNIX AND NOT APPLE)
+set(PIGEON_RUNTIME_LIBS)
+if(NOT EMSCRIPTEN)
+    list(APPEND PIGEON_RUNTIME_LIBS Threads::Threads)
+endif()
+if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
     find_package(PkgConfig QUIET)
     if(PKG_CONFIG_FOUND)
         pkg_check_modules(LIBURING liburing>=2.0)
@@ -257,107 +262,124 @@ endif()
 
 # _GNU_SOURCE is defined in the .c files that include suspenders.h.
 
-# Shared library target (libpigeon.so)
-add_library(pigeon_shared SHARED
-    ${PIGEON_VM_SOURCES}
-    ${PIGEON_VM_HEADERS}
-    ${PIGEON_OPT_SOURCES}
-    ${PIGEON_OPT_HEADERS}
-    ${PIGEON_STDLIB_SOURCES}
-    ${PIGEON_STDLIB_HEADERS}
-    ${PIGEON_PUBLIC_HEADERS}
-)
-add_library(Pigeon::pigeon_shared ALIAS pigeon_shared)
-
-set_target_properties(pigeon_shared PROPERTIES
-    OUTPUT_NAME pigeon
-    VERSION ${PROJECT_VERSION}
-    SOVERSION ${PROJECT_VERSION_MAJOR}
-)
-
-target_include_directories(pigeon_shared
-    PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/include>
-        $<INSTALL_INTERFACE:include>
-    PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/vm
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/optional
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/std
-        ${MEMENTO_INCLUDE_DIR}
-        ${SUSPENDERS_INCLUDE_DIR}
-        ${SWIZZ_INCLUDE_DIR}
-)
-
-if(LIBURING_FOUND)
-    target_include_directories(pigeon_shared PRIVATE ${LIBURING_INCLUDE_DIRS})
-endif()
-
-
 # Compiler definitions
 if(NOT PIGEON_NAN_TAGGING)
     target_compile_definitions(pigeon PRIVATE PIGEON_NAN_TAGGING=0)
-    target_compile_definitions(pigeon_shared PRIVATE PIGEON_NAN_TAGGING=0)
 endif()
 
 # Platform-specific settings
 if(WIN32)
     target_compile_definitions(pigeon PRIVATE _CRT_SECURE_NO_WARNINGS)
-    target_compile_definitions(pigeon_shared PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
 
 if(UNIX AND NOT APPLE)
     target_link_libraries(pigeon PUBLIC m ${PIGEON_RUNTIME_LIBS})
-    target_link_libraries(pigeon_shared PUBLIC m ${PIGEON_RUNTIME_LIBS})
 elseif(CMAKE_SYSTEM_NAME MATCHES "BSD")
     target_link_libraries(pigeon PUBLIC m ${PIGEON_RUNTIME_LIBS})
-    target_link_libraries(pigeon_shared PUBLIC m ${PIGEON_RUNTIME_LIBS})
 else()
     target_link_libraries(pigeon PUBLIC ${PIGEON_RUNTIME_LIBS})
-    target_link_libraries(pigeon_shared PUBLIC ${PIGEON_RUNTIME_LIBS})
 endif()
 
 # Compiler warnings and optimizations
 if(MSVC)
     target_compile_options(pigeon PRIVATE /W4)
-    target_compile_options(pigeon_shared PRIVATE /W4)
 else()
     target_compile_options(pigeon PRIVATE -Wall -Wextra -Werror=implicit-function-declaration)
-    target_compile_options(pigeon_shared PRIVATE -Wall -Wextra -Werror=implicit-function-declaration)
 endif()
 
-# Test executable
-if(BUILD_TESTS)
-    file(GLOB PIGEON_API_TEST_SOURCES test/api/*.c)
-    file(GLOB PIGEON_API_TEST_HEADERS test/api/*.h)
+if(EMSCRIPTEN)
+    add_subdirectory(try)
+else()
+    # Shared library target (libpigeon.so)
+    add_library(pigeon_shared SHARED
+        ${PIGEON_VM_SOURCES}
+        ${PIGEON_VM_HEADERS}
+        ${PIGEON_OPT_SOURCES}
+        ${PIGEON_OPT_HEADERS}
+        ${PIGEON_STDLIB_SOURCES}
+        ${PIGEON_STDLIB_HEADERS}
+        ${PIGEON_PUBLIC_HEADERS}
+    )
+    add_library(Pigeon::pigeon_shared ALIAS pigeon_shared)
 
-    add_executable(pigeon_test
-        test/main.c
-        test/test.c
-        test/test.h
-        ${PIGEON_API_TEST_SOURCES}
-        ${PIGEON_API_TEST_HEADERS}
+    set_target_properties(pigeon_shared PROPERTIES
+        OUTPUT_NAME pigeon
+        VERSION ${PROJECT_VERSION}
+        SOVERSION ${PROJECT_VERSION_MAJOR}
     )
 
-    target_include_directories(pigeon_test PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/vm
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/optional
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/std
+    target_include_directories(pigeon_shared
+        PUBLIC
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/include>
+            $<INSTALL_INTERFACE:include>
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/vm
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/optional
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/std
+            ${MEMENTO_INCLUDE_DIR}
+            ${SUSPENDERS_INCLUDE_DIR}
+            ${SWIZZ_INCLUDE_DIR}
     )
 
-    target_link_libraries(pigeon_test PRIVATE pigeon)
+    if(LIBURING_FOUND)
+        target_include_directories(pigeon_shared PRIVATE ${LIBURING_INCLUDE_DIRS})
+    endif()
 
-    # Add test target
-    enable_testing()
-    add_test(NAME pigeon_test COMMAND pigeon_test)
+    if(NOT PIGEON_NAN_TAGGING)
+        target_compile_definitions(pigeon_shared PRIVATE PIGEON_NAN_TAGGING=0)
+    endif()
+
+    if(WIN32)
+        target_compile_definitions(pigeon_shared PRIVATE _CRT_SECURE_NO_WARNINGS)
+    endif()
+
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(pigeon_shared PUBLIC m ${PIGEON_RUNTIME_LIBS})
+    elseif(CMAKE_SYSTEM_NAME MATCHES "BSD")
+        target_link_libraries(pigeon_shared PUBLIC m ${PIGEON_RUNTIME_LIBS})
+    else()
+        target_link_libraries(pigeon_shared PUBLIC ${PIGEON_RUNTIME_LIBS})
+    endif()
+
+    if(MSVC)
+        target_compile_options(pigeon_shared PRIVATE /W4)
+    else()
+        target_compile_options(pigeon_shared PRIVATE -Wall -Wextra -Werror=implicit-function-declaration)
+    endif()
+
+    # Test executable
+    if(BUILD_TESTS)
+        file(GLOB PIGEON_API_TEST_SOURCES test/api/*.c)
+        file(GLOB PIGEON_API_TEST_HEADERS test/api/*.h)
+
+        add_executable(pigeon_test
+            test/main.c
+            test/test.c
+            test/test.h
+            ${PIGEON_API_TEST_SOURCES}
+            ${PIGEON_API_TEST_HEADERS}
+        )
+
+        target_include_directories(pigeon_test PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/vm
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/optional
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/std
+        )
+
+        target_link_libraries(pigeon_test PRIVATE pigeon)
+
+        enable_testing()
+        add_test(NAME pigeon_test COMMAND pigeon_test)
+    endif()
+
+    add_subdirectory(tools)
 endif()
-
-# Tools (REPL, etc.)
-add_subdirectory(tools)
 
 # Installation rules
 include(GNUInstallDirs)
 
+if(NOT EMSCRIPTEN)
 install(TARGETS pigeon pigeon_shared
     EXPORT PigeonTargets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -396,3 +418,4 @@ install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/PigeonConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Pigeon
 )
+endif()

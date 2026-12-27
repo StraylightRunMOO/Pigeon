@@ -1,18 +1,13 @@
 ^title Calling C from Pigeon
 
-When we are ensconced within the world of Pigeon, the external C world is
-"foreign" to us. There are two reasons we might want to bring some foreign
-flavor into our VM:
+C is foreign. Two reasons to let it in:
 
-* We want to execute code written in C.
-* We want to store raw C data.
+* Run C code: **foreign methods**.
+* Hold C bytes: **foreign classes**.
 
-Since Pigeon is object-oriented, behavior lives in methods, so for the former we
-have **foreign methods**. Likewise, data lives in objects, so for the latter, we
-define **foreign classes**. This page is about the first, foreign methods. The
-[next page][] covers foreign classes.
+This page is methods. The [next page][] is classes.
 
-[next page]: /embedding/storing-c-data.html
+[next page]: storing-c-data.html
 
 A foreign method looks to Pigeon like a regular method. It is defined on a Pigeon
 class, it has a name and signature, and calls to it are dynamically dispatched.

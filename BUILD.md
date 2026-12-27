@@ -40,6 +40,7 @@ The CMake configuration generates the following targets:
 - **pigeon_shared** — shared library (`lib/libpigeon.so`)
 - **pigeon_cli** — CLI (`bin/pigeon`)
 - **pigeon_test** — test harness (`bin/pigeon_test`)
+- **pigeon_try** — WASM playground (`bin/pigeon_try.js`, Emscripten only)
 
 `find_package(Pigeon)` exports `Pigeon::pigeon`.
 
@@ -92,6 +93,26 @@ cmake --build build --config Release
 cmake -B build -G "MinGW Makefiles"
 cmake --build build
 ```
+
+### WebAssembly (docs playground)
+
+The Try page runs the VM in the browser. Emscripten (`emcc` / `emcmake`)
+skips `liburing`, the shared library, tests, and the CLI, and builds
+`pigeon_try`:
+
+```bash
+source /path/to/emsdk_env.sh
+emcmake cmake -B build-wasm -DCMAKE_BUILD_TYPE=Release
+cmake --build build-wasm -j$(nproc)
+python3 util/generate_docs.py
+```
+
+Outputs land in `build-wasm/bin/` and are copied to `doc/site/static/` as
+`pigeon_try.js` and `pigeon_try.wasm`. Details: `try/readme.md`.
+
+The public site is
+[straylightrunmoo.github.io/Pigeon](https://straylightrunmoo.github.io/Pigeon/).
+GitHub Actions generates `build/docs` and deploys Pages on push to `master`.
 
 ## Installation
 

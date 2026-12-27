@@ -1,18 +1,9 @@
 ^title Calling Pigeon from C
 
-From C, we can tell Pigeon to do stuff by calling `pigeonInterpret()`, but that's
-not always the ideal way to drive the VM. First of all, it's slow. It has to
-parse and compile the string of source code you give it. Pigeon has a pretty fast
-compiler, but that's still a good bit of work.
-
-It's also not an effective way to communicate. You can't pass arguments to
-Pigeon&mdash;at least, not without doing something nasty like converting them to
-literals in a string of source code&mdash;and you can't get a result value back.
-
-`pigeonInterpret()` is great for loading code into the VM, but it's not the best
-way to execute code that's already been loaded. What we want to do is invoke
-some already compiled chunk of code. Since Pigeon is an object-oriented language,
-"chunk of code" means a [method][], not a [function][].
+`pigeonInterpret` compiles a string. Fine for loading. Slow for a hot call,
+and it cannot take arguments without stuffing them into source. Once the
+code is in, invoke a [method][] with `pigeonCall()`. Not a [function][] —
+this language is object-oriented, so a chunk of code is a method.
 
 [method]: ../method-calls.html
 [function]: ../functions.html

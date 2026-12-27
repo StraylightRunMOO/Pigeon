@@ -1,5 +1,8 @@
 ^title Directory Class
 
+**Archive.** Wren CLI `io.Directory`. Pigeon has no Directory class. Use `fs`
+for files; directory walking is host work for now.
+
 A directory on the file system.
 
 ## Static Methods

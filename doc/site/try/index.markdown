@@ -1,30 +1,30 @@
 ^title Try Pigeon
 
----
+WASM in the tab. Type, run, share a URL. Step through the loft, or scratch
+freely. A longer walkthrough is next.
 
-<div id="examples">
-examples: &nbsp;
-<a class="button" id="try-hello">hello</a>
-<a class="button" id="try-loop">loop</a>
-<a class="button" id="try-fractal">fractal</a>
-</div>
+<div class="try-sandbox">
+  <section class="try-lesson" id="try-lesson">
+    <div class="try-lesson-nav">
+      <a id="try-prev">prev</a>
+      <span id="try-lesson-index"></span>
+      <a id="try-next">next</a>
+    </div>
+    <h3 id="try-lesson-title"></h3>
+    <div id="try-lesson-body"></div>
+  </section>
 
-<div id="try-area">
-
-  <p>enter code below</p>
-
-  <div class="buttons">
-    <a class="button" id="share">share</a>&bullet;
-    <a class="button" id="try-run">run</a>
+  <div id="try-area">
+    <div class="try-toolbar">
+      <a class="button" id="try-run">run</a>
+      <a class="button" id="share">share</a>
+      <span class="try-hint">ctrl/⌘ + enter</span>
+      <span id="try-result">loading wasm…</span>
+    </div>
+    <div id="try-code" class="language-lua"></div>
+    <p>output</p>
+    <pre><div id="try-output"></div></pre>
   </div>
-
-
-<div id="try-code" class="language-lua">System.print("hello pigeon")</div>
-
-<p id="try-result">no errors</p>
-<p>code output</p>
-<pre><div id="try-output">...</div></pre>
-
 </div>
 
-<div id="copied-popup"><p>URL copied to clipboard</p></div>
+<div id="copied-popup"><p>URL copied</p></div>

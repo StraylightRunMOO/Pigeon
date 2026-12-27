@@ -1,147 +1,94 @@
 ^title Values
 
-Values are the built-in atomic object types that all other objects are composed
-of. They can be created through *literals*, expressions that evaluate to a
-value. All values are *immutable*&mdash;once created, they do not change. The
-number `3` is always the number `3`. The string `"frozen"` can never have its
-character array modified in place.
+The atoms. Immutable. The number `3` is always `3`. The string `"frozen"`
+does not grow a new character behind your back.
 
 ## Booleans
 
-A boolean value represents truth or falsehood. There are two boolean literals,
-`true` and `false`. Their class is [Bool][].
+`true` and `false`. Class [Bool][].
 
 [bool]: modules/core/bool.html
 
 ## Numbers
 
-Like other scripting languages, Pigeon has a single numeric type:
-double-precision floating point. Number literals look like you expect coming
-from other languages:
-
+One numeric type: IEEE double. Looks like C. Hex works.
 
 <pre class="snippet">
 0
 1234
 -5678
 3.14159
-1.0
--12.34
-0.0314159e02
 0.0314159e+02
 314.159e-02
 0xcaffe2
 </pre>
 
-Numbers are instances of the [Num][] class.
+Class [Num][]. Zero is a number. In boolean context it is also **falsy**.
+Wren treated `0` as true. We don't. Empty strings and empty collections stay
+true. Zero is a quantity. Empty is a box.
 
 [num]: modules/core/num.html
 
 ## Strings
 
-A string is an array of bytes. Typically, they store characters encoded in
-UTF-8, but you can put any byte values in there, even zero or invalid UTF-8
-sequences. (You might have some trouble *printing* the latter to your terminal,
-though.)
+A byte array. Usually UTF-8. You can put anything in there, including NULs
+and garbage. Printing garbage to a terminal is your problem.
 
-String literals are surrounded in double quotes:
+Double quotes. Newlines inside a literal become `\n` (`\r\n` is normalized).
 
 <pre class="snippet">
 "hi there"
-</pre>
-
-They can also span multiple lines. When they do, the newline character within
-the string will always be `\n` (`\r\n` is normalized to `\n`). 
-
-<pre class="snippet">
 "hi
-there,
-again"
+there"
 </pre>
 
 ### Escaping
 
-A handful of escape characters are supported:
-
 <pre class="snippet">
-"\0" // The NUL byte: 0.
-"\"" // A double quote character.
-"\\" // A backslash.
-"\%" // A percent sign.
-"\a" // Alarm beep. (Who uses this?)
-"\b" // Backspace.
-"\e" // ESC character.
-"\f" // Formfeed.
-"\n" // Newline.
-"\r" // Carriage return.
-"\t" // Tab.
-"\v" // Vertical tab.
+"\0" // NUL
+"\"" // quote
+"\\" // backslash
+"\%" // percent
+"\a" // bell, if you still have one
+"\b" "\e" "\f" "\n" "\r" "\t" "\v"
 
-
-"\x48"        // Unencoded byte     (2 hex digits)
-"\u0041"      // Unicode code point (4 hex digits)
-"\U0001F64A"  // Unicode code point (8 hex digits)
+"\x48"        // one raw byte, two hex digits
+"\u0041"      // Unicode, four hex digits
+"\U0001F64A"  // Unicode, eight hex digits
 </pre>
 
-A `\x` followed by two hex digits specifies a single unencoded byte:
-
 <pre class="snippet">
-System.print("\x48\x69\x2e") //> Hi.
+System.print("\x48\x69\x2e")           //> Hi.
+System.print("\u0041\u0b83\u00DE")     //> AஃÞ
+System.print("\U0001F64A\U0001F680")   //> 🙊🚀
 </pre>
 
-A `\u` followed by four hex digits can be used to specify a Unicode code point:
-
-<pre class="snippet">
-System.print("\u0041\u0b83\u00DE") //> AஃÞ
-</pre>
-
-A capital `\U` followed by *eight* hex digits allows Unicode code points outside
-of the basic multilingual plane, like all-important emoji:
-
-<pre class="snippet">
-System.print("\U0001F64A\U0001F680") //> 🙊🚀
-</pre>
-
-Strings are instances of class [String][].
+Class [String][].
 
 [string]: modules/core/string.html
 
 ### Interpolation
 
-String literals also allow *interpolation*. If you have a percent sign (`%`)
-followed by a parenthesized expression, the expression is evaluated. The
-resulting object's `toString` method is called and the result is inserted in the
-string:
+`%(` expression `)`. The expression is evaluated, `toString` is called, the
+result is spliced in.
 
 <pre class="snippet">
 System.print("Math %(3 + 4 * 5) is fun!") //> Math 23 is fun!
-</pre>
-
-Arbitrarily complex expressions are allowed inside the parentheses:
-
-<pre class="snippet">
 System.print("wow %((1..3).map {|n| n * n}.join())") //> wow 149
 </pre>
 
-An interpolated expression can even contain a string literal which in turn has
-its own nested interpolations, but doing that gets unreadable pretty quickly.
+You can nest interpolations. You will regret it.
 
 ### Raw strings
 
-A string literal can also be created using triple quotes `"""` which is
-parsed as a raw string. A raw string is no different
-from any other string, it's just parsed in a different way.
-
-**Raw strings do not process escapes and do not apply any interpolation**.
+Triple quotes. No escapes. No interpolation. What you typed is what you get.
 
 <pre class="snippet">
 """hi there"""
 </pre>
 
-When a raw string spans multiple lines and a triple quote is on it's own line,
-any whitespace on that line will be ignored. This means the opening and closing
-lines are not counted as part of the string when the triple quotes are separate lines,
-as long as they only contain whitespace (spaces + tabs).
+A triple quote on its own line, whitespace only, is not part of the string.
+Indentation in front of the content is kept.
 
 <pre class="snippet">
   """
@@ -149,87 +96,52 @@ as long as they only contain whitespace (spaces + tabs).
   """
 </pre>
 
-The resulting value in the string above has no newlines or trailing whitespace. 
-Note the spaces in front of the Hello are preserved. 
-
-<pre class="snippet">
-    Hello world
-</pre>
-
-A raw string will be parsed exactly as is in the file, unmodified.
-This means it can contain quotes, invalid syntax, other data formats 
-and so on without being modified by Pigeon.
-
-<pre class="snippet">
-"""
-  {
-    "hello": "pigeon",
-    "from" : "json"
-  }
-"""
-</pre>
-
-One more example, embedding pigeon code inside a string safely.
-
-<pre class="snippet">
-"""
-A markdown string with embedded pigeon code example.
-
-    class Example {
-      construct code() {
-        //
-      }
-    }
-"""
-</pre>
+Useful for JSON, markdown, or a hunk of Pigeon you do not want the lexer
+to eat.
 
 ## Ranges
 
-A range is a little object that represents a consecutive range of numbers. They
-don't have their own dedicated literal syntax. Instead, the number class
-implements the `..` and `...` [operators][] to create them:
-
-[operators]: method-calls.html#operators
+No dedicated literal. `Num` implements `..` and `...`. Inclusive and
+exclusive, in that order.
 
 <pre class="snippet">
-3..8
+3..8    // 3 through 8
+4...6   // 4, 5
 </pre>
 
-This creates a range from three to eight, including eight itself. If you want a
-half-inclusive range, use `...`:
-
-<pre class="snippet">
-4...6
-</pre>
-
-This creates a range from four to six *not* including six itself. Ranges are
-commonly used for [iterating](control-flow.html#for-statements) over a
-sequences of numbers, but are useful in other places too. You can pass them to
-a [list](lists.html)'s subscript operator to return a subset of the list, for
-example, or on a String, the substring in that range:
+Walk them with `for`. Slice a [list](lists.html) or a string with them.
 
 <pre class="snippet">
 var list = ["a", "b", "c", "d", "e"]
-var slice = list[1..3]
-System.print(slice) //> [b, c, d]
+System.print(list[1..3])          //> [b, c, d]
 
 var string = "hello pigeon"
-var pigeon = string[-4..-1]
-System.print(pigeon) //> pigeon
+System.print(string[-6..-1])      //> pigeon
 </pre>
 
-Their class is [Range][].
+Class [Range][].
 
 [range]: modules/core/range.html
 
 ## Null
 
-Pigeon has a special value `null`, which is the only instance of the class
-[Null][]. (Note the difference in case.) It functions a bit like `void` in some
-languages: it indicates the absence of a value. If you call a method that
-doesn't return anything and get its returned value, you get `null` back.
+`null` is the only instance of [Null][]. Methods that return nothing return
+this. Absence, not a crash.
 
 [null]: modules/core/null.html
+
+## Object numbers
+
+`#123` is a host object baked into source. At compile time the VM calls
+`objectNumberFn` with the integer. The host stuffs a value in slot 0. That
+value lives in the constant pool.
+
+No callback, compile error. This is how a C program hands pre-built objects
+to a script without a ceremony of setters. Wren did not have this.
+
+<pre class="snippet">
+var entity = #42   // host decides what 42 means
+</pre>
 
 <br><hr>
 <a class="right" href="lists.html">Lists &rarr;</a>

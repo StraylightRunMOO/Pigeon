@@ -1,151 +1,77 @@
 ^title Lists
 
-A list is a compound object that holds a collection of elements identified by
-integer index. You can create a list by placing a sequence of comma-separated
-expressions inside square brackets:
+A growable array. Heterogeneous. Indexes from zero. Square brackets.
 
 <pre class="snippet">
 [1, "banana", true]
 </pre>
 
-Here, we've created a list of three elements. Notice that the elements don't
-have to be the same type.
+## Access
 
-## Accessing elements
+[Subscript][] with an integer. Negative counts from the end. Out of range is
+a runtime error. `count` is the length.
 
-You can access an element from a list by calling the [subscript
-operator][] on it with the index of the
-element you want. Like most languages, indexes start at zero:
-
-[subscript operator]: method-calls.html#subscripts
+[subscript]: method-calls.html#subscripts
 
 <pre class="snippet">
 var trees = ["cedar", "birch", "oak", "willow"]
-System.print(trees[0]) //> cedar
-System.print(trees[1]) //> birch
-</pre>
-
-Negative indices counts backwards from the end:
-
-<pre class="snippet">
-System.print(trees[-1]) //> willow
-System.print(trees[-2]) //> oak
-</pre>
-
-It's a runtime error to pass an index outside of the bounds of the list. If you
-don't know what those bounds are, you can find out using count:
-
-<pre class="snippet">
+System.print(trees[0])    //> cedar
+System.print(trees[-1])   //> willow
 System.print(trees.count) //> 4
 </pre>
 
-## Slices and ranges
+## Slices
 
-Sometimes you want to copy a chunk of elements from a list. You can do that by
-passing a [range](values.html#ranges) to the subscript operator, like so:
+Pass a [range](values.html#ranges). You get a new list. Inclusive and
+exclusive ranges both work. Negative bounds too. Copy:
 
 <pre class="snippet">
 System.print(trees[1..2]) //> [birch, oak]
-</pre>
-
-This returns a new list containing the elements of the original list whose
-indices are within the given range. Both inclusive and exclusive ranges work
-and do what you expect.
-
-Negative bounds also work like they do when passing a single number, so to copy
-a list, you can just do:
-
-<pre class="snippet">
 trees[0..-1]
 </pre>
 
-## Adding elements
+## Mutation
 
-Lists are *mutable*, meaning their contents can be changed. You can swap out an
-existing element in the list using the subscript setter:
+Lists change. Subscript setter replaces. Out of range is still an error.
+Grow with `add`. Insert with `insert`. The insert index may be the new end;
+negative insert counts from the size *after* the list has grown by one.
 
 <pre class="snippet">
 trees[1] = "spruce"
-System.print(trees[1]) //> spruce
-</pre>
-
-It's an error to set an element that's out of bounds. To grow a list, you can
-use `add` to append a single item to the end:
-
-<pre class="snippet">
 trees.add("maple")
-System.print(trees.count) //> 5
-</pre>
-
-You can insert a new element at a specific position using `insert`:
-
-<pre class="snippet">
 trees.insert(2, "hickory")
+
+var letters = ["a", "b", "c"]
+letters.insert(3, "d")
+System.print(letters)      //> [a, b, c, d]
+letters.insert(-2, "e")
+System.print(letters)      //> [a, b, c, e, d]
 </pre>
 
-The first argument is the index to insert at, and the second is the value to
-insert. All elements following the inserted one will be pushed down to
-make room for it.
-
-It's valid to "insert" after the last element in the list, but only *right*
-after it. Like other methods, you can use a negative index to count from the
-back. Doing so counts back from the size of the list *after* it's grown by one:
+`+` concatenates and returns a new list.
 
 <pre class="snippet">
-var letters = ["a", "b", "c"]
-letters.insert(3, "d")   // OK: inserts at end.
-System.print(letters)    //> [a, b, c, d]
-letters.insert(-2, "e")  // Counts back from size after insert.
-System.print(letters)    //> [a, b, c, e, d]
+System.print(["a", "b"] + ["c"]) //> [a, b, c]
 </pre>
 
-## Adding lists together
+## Removal
 
-Lists have the ability to be added together via the `+` operator. This is often known as concatenation.
-
-<pre class="snippet">
-var letters = ["a", "b", "c"]
-var other = ["d", "e", "f"]
-var combined = letters + other
-System.print(combined)  //> [a, b, c, d, e, f]
-</pre>
-
-## Removing elements
-
-The opposite of `insert` is `removeAt`. It removes a single element from a
-given position in the list. 
-
-To remove a specific _value_ instead, use `remove`. The first value that 
-matches using regular equality will be removed.
-
-In both cases, all following items are shifted up to fill in the gap.
+`removeAt(index)` by position. `remove(value)` by equality, first match.
+Both return the removed item. `remove` returns `null` if the value was not
+there. `clear()` empties the list — empty `()` on purpose; that is how the
+primitive is bound.
 
 <pre class="snippet">
 var letters = ["a", "b", "c", "d"]
 letters.removeAt(1)
-System.print(letters) //> [a, c, d]
-letters.remove("a")
-System.print(letters) //> [c, d]
+System.print(letters)                 //> [a, c, d]
+System.print(letters.remove("a"))     //> a
+System.print(letters.remove("nope"))  //> null
+letters.clear()
+System.print(letters)                 //> []
 </pre>
 
-Both the `remove` and `removeAt` method return the removed item:
-
-<pre class="snippet">
-System.print(letters.removeAt(1)) //> c
-</pre>
-
-If `remove` couldn't find the value in the list, it returns null:
-
-<pre class="snippet">
-System.print(letters.remove("not found")) //> null
-</pre>
-
-If you want to remove everything from the list, you can clear it:
-
-<pre class="snippet">
-trees.clear()
-System.print(trees) //> []
-</pre>
+An empty list is still **truthy**. `0` is falsy. `[]` is not.
 
 <br><hr>
 <a class="right" href="maps.html">Maps &rarr;</a>

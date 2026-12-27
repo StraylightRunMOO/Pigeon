@@ -1,30 +1,8 @@
 ^title Platform Class
 
-The Platform class exposes basic information about the operating system Pigeon is
-running on top of.
+Gone. Wren's CLI reported `Platform.name`, `Platform.isPosix`,
+`Platform.isWindows`.
 
-## Static Methods
-
-### **name**
-
-The name of the platform. This roughly describes the operating system, and is
-usually one of:
-
-* "iOS"
-* "Linux"
-* "OS X"
-* "POSIX"
-* "Unix"
-* "Windows"
-
-If Pigeon was compiled for an unknown operating system, returns "Unknown".
-
-### **isPosix**
-
-Returns `true` if the host operating system is known to support the POSIX
-standard. This is true for Linux and other Unices, as well as the various Apple
-operating systems.
-
-### **isWindows**
-
-Returns `true` if the host operating system is some flavor of Windows.
+Pigeon does not ship a Platform class. If the host cares which OS it is
+standing on, it already knows. Expose it as a foreign method if a script
+needs the string.

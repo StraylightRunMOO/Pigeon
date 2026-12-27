@@ -1,13 +1,7 @@
 ^title Slots and Handles
 
-With `pigeonInterpret()`, we can execute code, but that code can't do anything
-particularly interesting. By default, the VM is isolated from the rest of the
-world, so pretty much all it can do is turn your laptop into a lap warmer.
-
-To make our Pigeon code *useful*, the VM needs to communicate with the outside
-world. Pigeon uses a single unified set of functions for passing data into and out
-of the VM. These functions are based on two fundamental concepts: **slots** and
-**handles**.
+`pigeonInterpret` runs source. It does not pass values. For that, there is
+one border: **slots** and **handles**. Same idea as Lua's stack, numbered.
 
 ## The Slot Array
 

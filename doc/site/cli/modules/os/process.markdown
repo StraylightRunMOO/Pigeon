@@ -1,38 +1,15 @@
 ^title Process Class
 
-The Process class lets you work with operating system processes, including the
-currently running one.
+Gone. Wren's CLI exposed `Process.arguments` and `Process.allArguments`.
 
-## Static Methods
-
-### **allArguments**
-
-The list of command-line arguments that were passed when the Pigeon process was
-spawned. This includes the Pigeon executable itself, the path to the file being
-run (if any), and any other options passed to Pigeon itself.
-
-If you run:
-
-    $ pigeon file.pg arg
-
-This returns:
+Pigeon:
 
 <pre class="snippet">
-System.print(Process.allArguments) //> ["pigeon", "file.pg", "arg"]
+import "os" for os
+System.print(os.args)
+os.exit(0)
 </pre>
 
-### **arguments**
-
-The list of command-line arguments that were passed to your program when the
-Pigeon process was spawned. This does not include arguments handled by Pigeon
-itself.
-
-If you run:
-
-    $ pigeon file.pg arg
-
-This returns:
-
-<pre class="snippet">
-System.print(Process.arguments) //> ["arg"]
-</pre>
+`os.args` is the argument list the host passed in, including the executable
+name. Environment is `os.env(key)` (`null` if unset). Termination is
+`os.exit(code)`.

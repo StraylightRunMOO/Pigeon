@@ -1,5 +1,5 @@
-#ifndef wren_math_module_h
-#define wren_math_module_h
+#ifndef pigeon_math_module_h
+#define pigeon_math_module_h
 
 #include "pigeon.h"
 

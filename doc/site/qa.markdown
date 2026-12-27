@@ -1,4 +1,7 @@
-^title Q & A
+^title Historical Q & A
+
+This page preserves the upstream author's design rationale. Pigeon inherits
+this architecture. The first-person history below is from that earlier project.
 
 ## Why did you create Wren?
 

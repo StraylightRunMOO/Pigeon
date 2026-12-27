@@ -6,7 +6,7 @@
 #include <string.h>
 #include "pigeon.h"
 
-// Exit codes used by the wren binaries, following the BSD standard
+// Exit codes used by the pigeon binaries, following the BSD standard
 //
 // The interpreter was used with an incorrect number of arguments
 #define PIGEON_EX_USAGE 64

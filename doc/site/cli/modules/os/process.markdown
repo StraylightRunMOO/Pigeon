@@ -7,29 +7,29 @@ currently running one.
 
 ### **allArguments**
 
-The list of command-line arguments that were passed when the Wren process was
-spawned. This includes the Wren executable itself, the path to the file being
-run (if any), and any other options passed to Wren itself.
+The list of command-line arguments that were passed when the Pigeon process was
+spawned. This includes the Pigeon executable itself, the path to the file being
+run (if any), and any other options passed to Pigeon itself.
 
 If you run:
 
-    $ wren file.wren arg
+    $ pigeon file.pg arg
 
 This returns:
 
 <pre class="snippet">
-System.print(Process.allArguments) //> ["wren", "file.wren", "arg"]
+System.print(Process.allArguments) //> ["pigeon", "file.pg", "arg"]
 </pre>
 
 ### **arguments**
 
 The list of command-line arguments that were passed to your program when the
-Wren process was spawned. This does not include arguments handled by Wren
+Pigeon process was spawned. This does not include arguments handled by Pigeon
 itself.
 
 If you run:
 
-    $ wren file.wren arg
+    $ pigeon file.pg arg
 
 This returns:
 

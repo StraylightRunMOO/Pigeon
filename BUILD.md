@@ -12,23 +12,36 @@ cmake -B build
 cmake --build build
 
 # Run a file / start the REPL
-./build/bin/pigeon example/hello.wren
+./build/bin/pigeon example/hello.pg
 
 # Language test harness
 ./build/bin/pigeon_test
 ```
 
+## Dependencies
+
+Header-only libraries, fetched by tag when no sibling tree is present:
+
+| Library | Tag | Override |
+|---|---|---|
+| [Memento](https://github.com/StraylightRunMOO/memento) | `v3.1.1` | `-DPIGEON_MEMENTO_SOURCE=` |
+| [suspenders.h](https://github.com/StraylightRunMOO/suspenders.h) | `v1.2.2` | `-DPIGEON_SUSPENDERS_SOURCE=` |
+| [swizz.h](https://github.com/StraylightRunMOO/swizz.h) | `v1.1.3` | `-DPIGEON_SWIZZ_SOURCE=` |
+
+If `../memento`, `../suspenders.h`, or `../swizz.h` exist, CMake uses those instead of FetchContent.
+
+Linux also needs `liburing` (`liburing-dev`).
+
 ## Build Targets
 
 The CMake configuration generates the following targets:
 
-- **pigeon** — static library (`lib/libpigeon.a`); `wren` is an in-tree alias
+- **pigeon** — static library (`lib/libpigeon.a`)
 - **pigeon_shared** — shared library (`lib/libpigeon.so`)
 - **pigeon_cli** — CLI (`bin/pigeon`)
 - **pigeon_test** — test harness (`bin/pigeon_test`)
 
-`find_package(Pigeon)` exports `Pigeon::pigeon`. `find_package(Wren)` is a
-one-release deprecation wrapper.
+`find_package(Pigeon)` exports `Pigeon::pigeon`.
 
 ## Build Options
 
@@ -41,12 +54,12 @@ Build the test executable (default: ON)
 cmake -B build -DBUILD_TESTS=OFF
 ```
 
-### WREN_NAN_TAGGING
+### PIGEON_NAN_TAGGING
 Enable NaN tagging optimization for performance (default: ON)
 
 ```bash
 # Disable NaN tagging
-cmake -B build -DWREN_NAN_TAGGING=OFF
+cmake -B build -DPIGEON_NAN_TAGGING=OFF
 ```
 
 ### CMAKE_BUILD_TYPE
@@ -82,7 +95,7 @@ cmake --build build
 
 ## Installation
 
-Install Wren to your system:
+Install Pigeon to your system:
 
 ```bash
 # Configure with install prefix
@@ -98,17 +111,17 @@ sudo cmake --install build
 This installs:
 - Headers to `<prefix>/include/`
 - Libraries to `<prefix>/lib/`
-- CMake config files to `<prefix>/lib/cmake/Wren/`
+- CMake config files to `<prefix>/lib/cmake/Pigeon/`
 
-## Using Wren in Your CMake Project
+## Using Pigeon in Your CMake Project
 
-After installation, you can use Wren in your CMake project:
+After installation, you can use Pigeon in your CMake project:
 
 ```cmake
-find_package(Wren REQUIRED)
+find_package(Pigeon REQUIRED)
 
 add_executable(my_app main.c)
-target_link_libraries(my_app PRIVATE Wren::wren)
+target_link_libraries(my_app PRIVATE Pigeon::pigeon)
 ```
 
 ## Advanced Options

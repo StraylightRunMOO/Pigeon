@@ -7,7 +7,7 @@
 
 #include "math.h"
 #include "pigeon.h"
-#include "wren_common.h"
+#include "pigeon_common.h"
 
 // Gamma function
 static void mathGamma(PigeonVM* vm) {
@@ -58,7 +58,7 @@ static void mathSystemTime(PigeonVM* vm) {
   pigeonSetSlotDouble(vm, 0, (double)seed);
 }
 
-#include "math.wren.inc"
+#include "math.pg.inc"
 
 const char* pigeonMathModuleSource() {
   return mathModuleSource;

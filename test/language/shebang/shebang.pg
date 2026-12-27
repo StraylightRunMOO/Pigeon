@@ -1,0 +1,2 @@
+#!/bin/pigeon
+System.print("ok") // expect: ok

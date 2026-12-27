@@ -220,9 +220,9 @@ static PigeonLoadModuleResult replLoadModule(PigeonVM* vm, const char* module)
     return result;
   }
 
-  // Fall back to file on disk (module name + ".wren").
+  // Fall back to file on disk (module name + ".pg").
   char path[4096];
-  snprintf(path, sizeof(path), "%s.wren", module);
+  snprintf(path, sizeof(path), "%s.pg", module);
   FILE* f = fopen(path, "r");
   if (f) {
     fseek(f, 0, SEEK_END);
@@ -298,7 +298,7 @@ static void cmdVars(PigeonVM* vm)
   pigeonInterpret(vm, mod, src);
 }
 
-// .inspect takes a Wren identifier (optionally dotted). Reject anything
+// .inspect takes a Pigeon identifier (optionally dotted). Reject anything
 // else so the token cannot be interpolated as arbitrary source.
 static bool isSafeInspectName(const char* name)
 {
@@ -323,7 +323,7 @@ static void cmdInspect(PigeonVM* vm, const char* name)
   // This lets us call .inspect multiple times without re-declaration errors.
   // The block runs in "repl" so it can read user-defined variables.
   // We store map values in named locals before using them to avoid string
-  // interpolation with quoted map keys (which breaks Wren's parser).
+  // interpolation with quoted map keys (which breaks Pigeon's parser).
   char src[2048];
   snprintf(src, sizeof(src),
     "{\n"

@@ -1,15 +1,15 @@
 #!/bin/bash
 set -e
 
-WREN_PY="python3"
-if [ -n "$WREN_PY_BINARY" ]
+PIGEON_PY="python3"
+if [ -n "$PIGEON_PY_BINARY" ]
 then
-  WREN_PY="$WREN_PY_BINARY"
+  PIGEON_PY="$PIGEON_PY_BINARY"
 fi
 
 # Build the docs.
 mkdir -p build
-$WREN_PY ./util/generate_docs.py
+$PIGEON_PY ./util/generate_docs.py
 cp -r build/docs/. build/gh-pages
 
 # Clone the repo at the gh-pages branch.
@@ -21,8 +21,10 @@ cd gh-pages-repo
 rm -rf *
 cp -r ../build/gh-pages/* .
 
-# Restore CNAME file that gets deleted by `rm -rf *`.
-echo "wren.io" > "CNAME"
+# Restore CNAME file that gets deleted by `rm -rf *`, if one is configured.
+if [ -n "$PIGEON_CNAME" ]; then
+  echo "$PIGEON_CNAME" > "CNAME"
+fi
 
 git status
 ls

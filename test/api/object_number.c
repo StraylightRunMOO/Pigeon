@@ -42,7 +42,7 @@ static void objectNumberCallback(PigeonVM* vm, int64_t value)
 {
   pigeonEnsureSlots(vm, 1);
   // For this test, just return the number as a double
-  // A real application could create foreign objects, strings, or any other Wren value
+  // A real application could create foreign objects, strings, or any other Pigeon value
   pigeonSetSlotDouble(vm, 0, (double)value);
   // The value is now in slot 0, which the compiler will read
 }

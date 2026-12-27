@@ -3,11 +3,11 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "wren_vm.h"
-#include "reflection.wren.inc"
+#include "pigeon_vm.h"
+#include "reflection.pg.inc"
 
-// Parse arity, isGetter, isSetter from a Wren method signature string.
-// Wren signatures embed parameter count as underscores: "add(_,_)" = arity 2.
+// Parse arity, isGetter, isSetter from a Pigeon method signature string.
+// Pigeon signatures embed parameter count as underscores: "add(_,_)" = arity 2.
 static void parseMethodSignature(const char* name, int nameLen,
                                  int* arity, bool* isGetter, bool* isSetter) {
     *arity = 0; *isGetter = false; *isSetter = false;

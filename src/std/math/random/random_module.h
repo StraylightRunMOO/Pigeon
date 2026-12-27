@@ -1,5 +1,5 @@
-#ifndef wren_random_module_h
-#define wren_random_module_h
+#ifndef pigeon_random_module_h
+#define pigeon_random_module_h
 
 #include "pigeon.h"
 

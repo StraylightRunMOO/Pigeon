@@ -57,7 +57,7 @@ static void removeKey(PigeonVM* vm)
   pigeonRemoveMapValue(vm, 1, 2, 0);
 }
 
-static void countWren(PigeonVM* vm)
+static void countPigeon(PigeonVM* vm)
 {
   int count = pigeonGetMapCount(vm, 1);
   pigeonSetSlotDouble(vm, 0, count);
@@ -70,7 +70,7 @@ static void countAPI(PigeonVM* vm)
   pigeonSetSlotDouble(vm, 0, count);
 }
 
-static void containsWren(PigeonVM* vm)
+static void containsPigeon(PigeonVM* vm)
 {
   bool result = pigeonGetMapContainsKey(vm, 1, 2);
   pigeonSetSlotBool(vm, 0, result);
@@ -105,11 +105,11 @@ PigeonForeignMethodFn mapsBindMethod(const char* signature)
   if (strcmp(signature, "static Maps.newMap()") == 0) return newMap;
   if (strcmp(signature, "static Maps.insert()") == 0) return insert;
   if (strcmp(signature, "static Maps.remove(_)") == 0) return removeKey;
-  if (strcmp(signature, "static Maps.count(_)") == 0) return countWren;
+  if (strcmp(signature, "static Maps.count(_)") == 0) return countPigeon;
   if (strcmp(signature, "static Maps.count()") == 0) return countAPI;
   if (strcmp(signature, "static Maps.contains()") == 0) return containsAPI;
   if (strcmp(signature, "static Maps.containsFalse()") == 0) return containsAPIFalse;
-  if (strcmp(signature, "static Maps.contains(_,_)") == 0) return containsWren;
+  if (strcmp(signature, "static Maps.contains(_,_)") == 0) return containsPigeon;
   if (strcmp(signature, "static Maps.invalidInsert(_)") == 0) return invalidInsert;
 
   return NULL;

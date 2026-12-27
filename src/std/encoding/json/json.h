@@ -1,5 +1,5 @@
-#ifndef wren_json_h
-#define wren_json_h
+#ifndef pigeon_json_h
+#define pigeon_json_h
 
 #include "pigeon.h"
 

@@ -1,23 +1,23 @@
 ^title Embedding
 
-Wren is designed to be a scripting language that lives inside a host
+Pigeon is designed to be a scripting language that lives inside a host
 application, so the embedding API is as important as any of its language
 features. Designing this API well requires satisfying several constraints:
 
-1. **Wren is dynamically typed, but C is not.** A variable can hold a value of
-   any type in Wren, but that's definitely not the case in C unless you define
+1. **Pigeon is dynamically typed, but C is not.** A variable can hold a value of
+   any type in Pigeon, but that's definitely not the case in C unless you define
    some sort of variant type, which ultimately just kicks the problem down the
    road. Eventually, we have to move data across the boundary between statically and dynamically typed code.
 
-2. **Wren uses garbage collection, but C manages memory manually.** GC adds a
-   few constraints on the API. The VM must be able to find every Wren object
+2. **Pigeon uses garbage collection, but C manages memory manually.** GC adds a
+   few constraints on the API. The VM must be able to find every Pigeon object
    that is still usable, even if that object is being referenced from native C
-   code. Otherwise, Wren could free an object that's still in use.
+   code. Otherwise, Pigeon could free an object that's still in use.
 
     Also, we ideally don't want to let native C code see a bare pointer to a
-    chunk of memory managed by Wren. Many garbage collection strategies involve
+    chunk of memory managed by Pigeon. Many garbage collection strategies involve
     [moving objects][] in memory. If we allow C code to point directly to an
-    object, that pointer will be left dangling when the object moves. Wren's GC
+    object, that pointer will be left dangling when the object moves. Pigeon's GC
     doesn't move objects today, but we would like to keep that option for the
     future.
 
@@ -35,7 +35,7 @@ features. Designing this API well requires satisfying several constraints:
 [moving objects]: https://en.wikipedia.org/wiki/Tracing_garbage_collection#Copying_vs._mark-and-sweep_vs._mark-and-don.27t-sweep
 
 Fortunately, we aren't the first people to tackle this. If you're familiar with
-[Lua's C API][lua], you'll find Wren's similar.
+[Lua's C API][lua], you'll find Pigeon's similar.
 
 [lua]: https://www.lua.org/pil/24.html
 
@@ -44,7 +44,7 @@ Fortunately, we aren't the first people to tackle this. If you're familiar with
 When code is safely snuggled within the confines of the VM, it's pretty safe.
 Method calls are dynamically checked and generate runtime errors which can be
 caught and handled. The stack grows if it gets close to overflowing. In general,
-when you're within Wren code, it tries very hard to avoid crashing and burning.
+when you're within Pigeon code, it tries very hard to avoid crashing and burning.
 
 This is why you use a high level language after all&mdash;it's safer and more
 productive than C. C, meanwhile, really assumes you know what you're doing. You
@@ -52,62 +52,56 @@ can cast pointers in invalid ways, misinterpret bits, use memory after freeing
 it, etc. What you get in return is blazing performance. Many of the reasons C is
 fast are because it takes all the governors and guardrails off.
 
-Wren's embedding API defines the border between those worlds, and takes on some
+Pigeon's embedding API defines the border between those worlds, and takes on some
 of the characteristics of C. When you call any of the embedding API functions,
-it assumes you are calling them correctly. If you invoke a Wren method from C
+it assumes you are calling them correctly. If you invoke a Pigeon method from C
 that expects three arguments, it trusts that you gave it three arguments.
 
-In debug builds, Wren has assertions to check as many things as it can, but in
-release builds, Wren expects you to do the right thing. This means you need to
+In debug builds, Pigeon has assertions to check as many things as it can, but in
+release builds, Pigeon expects you to do the right thing. This means you need to
 take care when using the embedding API, just like you do in all C code you
 write. In return, you get an API that is quite fast.
 
-## Including Wren
+## Including Pigeon
 
-There are two (well, three) ways to get the Wren VM into your program:
+There are two ways to get the Pigeon VM into your program:
 
-1.  **Link to the static or dynamic library.** When you [build Wren][build], it
-    generates both shared and static libraries in `lib` that you can link to.
+1. **Link to the static or shared library.** When you [build Pigeon][build],
+   CMake writes the libraries to `build/lib`. Installed CMake packages provide
+   the `Pigeon::pigeon` target.
 
-2.  **Include the source directly in your application.** If you want to include
-    the source directly in your program, you don't need to run any build steps.
-    Just add the source files in `src/vm` to your project. They should compile
-    cleanly as C99 or C++98 or anything later.
+2. **Include the source directly in your application.** Add the C11 sources in
+   `src/vm` and their required dependencies to your project.
 
 [build]: ../getting-started.html
 
-In either case, you also want to add `src/include` to your include path so you
-can find the [public header for Wren][wren.h]:
-
-[wren.h]: https://github.com/wren-lang/wren/blob/main/src/include/wren.h
+Add `src/include` to your include path so you can find `pigeon.h`:
 
 <pre class="snippet" data-lang="c">
-#include "wren.h"
+#include "pigeon.h"
 </pre>
 
-Wren depends only on the C standard library, so you don't usually need to link
-to anything else. On some platforms (at least BSD and Linux) some of the math
-functions in `math.h` are implemented in a separate library, [libm][], that you
-have to explicitly link to.
+On Unix-like platforms, you may also need to link the system math library,
+[libm][]. Standard-library modules can have additional platform dependencies,
+such as `liburing` on Linux.
 
 [libm]: https://en.wikipedia.org/wiki/C_mathematical_functions#libm
 
-If your program is in C++ but you are linking to the Wren library compiled as C,
-this header handles the differences in calling conventions between C and C++:
+C++ hosts can include the wrapper header:
 
 <pre class="snippet" data-lang="c">
-#include "wren.hpp"
+#include "pigeon.hpp"
 </pre>
 
-## Creating a Wren VM
+## Creating a Pigeon VM
 
 Once you've integrated the code into your executable, you need to create a
-virtual machine. To do that, you create a `WrenConfiguration` object and
+virtual machine. To do that, you create a `PigeonConfiguration` object and
 initialize it.
 
 <pre class="snippet" data-lang="c">
-    WrenConfiguration config;
-    wrenInitConfiguration(&config);
+    PigeonConfiguration config;
+    pigeonInitConfiguration(&config);
 </pre>
 
 This gives you a basic configuration that has reasonable defaults for
@@ -115,11 +109,11 @@ everything. We'll [learn more][configuration] about what you can configure later
 but for now we'll just add the `writeFn`, so that we can print text.
 
 First we need a function that will do something with the output
-that Wren sends us from `System.print` (or `System.write`). *Note that it doesn't
+that Pigeon sends us from `System.print` (or `System.write`). *Note that it doesn't
 include a newline in the output.*
 
 <pre class="snippet" data-lang="c">
-void writeFn(WrenVM* vm, const char* text) {
+void writeFn(PigeonVM* vm, const char* text) {
   printf("%s", text);
 }
 </pre>
@@ -127,8 +121,8 @@ void writeFn(WrenVM* vm, const char* text) {
 And then, we update the configuration to point to it.
 
 <pre class="snippet" data-lang="c">
-  WrenConfiguration config;
-  wrenInitConfiguration(&config);
+  PigeonConfiguration config;
+  pigeonInitConfiguration(&config);
     config.writeFn = &writeFn;
 </pre>
 
@@ -137,49 +131,49 @@ And then, we update the configuration to point to it.
 With this ready, you can create the VM:
 
 <pre class="snippet" data-lang="c">
-WrenVM* vm = wrenNewVM(&config);
+PigeonVM* vm = pigeonNewVM(&config);
 </pre>
 
-This allocates memory for a new VM and initializes it. The Wren C implementation
-has no global state, so every single bit of data Wren uses is bundled up inside
-a WrenVM. You can have multiple Wren VMs running independently of each other
+This allocates memory for a new VM and initializes it. The Pigeon C implementation
+has no global state, so every single bit of data Pigeon uses is bundled up inside
+a PigeonVM. You can have multiple Pigeon VMs running independently of each other
 without any problems, even concurrently on different threads.
 
-`wrenNewVM()` stores its own copy of the configuration, so after calling it, you
-can discard the WrenConfiguration struct you filled in. Now you have a live
+`pigeonNewVM()` stores its own copy of the configuration, so after calling it, you
+can discard the PigeonConfiguration struct you filled in. Now you have a live
 VM, waiting to run some code!
 
-## Executing Wren code
+## Executing Pigeon code
 
-You execute a string of Wren source code like so:
+You execute a string of Pigeon source code like so:
 
 <pre class="snippet" data-lang="c">
-WrenInterpretResult result = wrenInterpret(
+PigeonInterpretResult result = pigeonInterpret(
     vm,
     "my_module",
     "System.print(\"I am running in a VM!\")");
 </pre>
 
-The string is a series of one or more statements separated by newlines. Wren
+The string is a series of one or more statements separated by newlines. Pigeon
 copies the string, so you can free it after calling this. When you call
-`wrenInterpret()`, Wren first compiles your source to bytecode. If an error
-occurs, it returns immediately with `WREN_RESULT_COMPILE_ERROR`.
+`pigeonInterpret()`, Pigeon first compiles your source to bytecode. If an error
+occurs, it returns immediately with `PIGEON_RESULT_COMPILE_ERROR`.
 
-Otherwise, Wren spins up a new [fiber][] and executes the code in that. Your
+Otherwise, Pigeon spins up a new [fiber][] and executes the code in that. Your
 code can in turn spawn whatever other fibers it wants. It keeps running fibers
 until they all complete or one [suspends].
 
 [fiber]: ../concurrency.html
 [suspends]: ../modules/core/fiber.html#fiber.suspend()
 
-If a [runtime error][] occurs (and another fiber doesn't handle it), Wren aborts
-fibers all the way back to the main one and returns `WREN_RESULT_RUNTIME_ERROR`.
+If a [runtime error][] occurs (and another fiber doesn't handle it), Pigeon aborts
+fibers all the way back to the main one and returns `PIGEON_RESULT_RUNTIME_ERROR`.
 Otherwise, when the last fiber successfully returns, it returns
-`WREN_RESULT_SUCCESS`.
+`PIGEON_RESULT_SUCCESS`.
 
 [runtime error]: ../error-handling.html
 
-All code passed to `wrenInterpret()` runs in a special "main" module. That way,
+All code passed to `pigeonInterpret()` runs in a special "main" module. That way,
 top-level names defined in one call can be accessed in later ones. It's similar
 to a REPL session.
 
@@ -189,48 +183,48 @@ Once the party is over and you're ready to end your relationship with a VM, you
 need to free any memory it allocated. You do that like so:
 
 <pre class="snippet" data-lang="c">
-wrenFreeVM(vm);
+pigeonFreeVM(vm);
 </pre>
 
-After calling that, you obviously cannot use the `WrenVM*` you passed to it
+After calling that, you obviously cannot use the `PigeonVM*` you passed to it
 again. It's dead.
 
-Note that Wren will yell at you if you still have any live [WrenHandle][handle]
+Note that Pigeon will yell at you if you still have any live [PigeonHandle][handle]
 objects when you call this. This makes sure you haven't lost track of any of
 them (which leaks memory) and you don't try to use any of them after the VM has
 been freed.
 
 ## A complete example
 
-Below is a complete example of the above.
-You can find this file in the [example](https://github.com/wren-lang/wren/blob/main/example/embedding/main.c) folder.
+Below is a complete example of the above. A corresponding host program is in
+`example/embedding/main.c`.
 
 <pre class="snippet" data-lang="c">
-//For more details, visit https://wren.io/embedding/
+// For more details, see the Pigeon embedding guide.
 
 #include &lt;stdio.h>
-#include "wren.h"
+#include "pigeon.h"
 
-static void writeFn(WrenVM* vm, const char* text)
+static void writeFn(PigeonVM* vm, const char* text)
 {
   printf("%s", text);
 }
 
-void errorFn(WrenVM* vm, WrenErrorType errorType,
+void errorFn(PigeonVM* vm, PigeonErrorType errorType,
              const char* module, const int line,
              const char* msg)
 {
   switch (errorType)
   {
-    case WREN_ERROR_COMPILE:
+    case PIGEON_ERROR_COMPILE:
     {
       printf("[%s line %d] [Error] %s\n", module, line, msg);
     } break;
-    case WREN_ERROR_STACK_TRACE:
+    case PIGEON_ERROR_STACK_TRACE:
     {
       printf("[%s line %d] in %s\n", module, line, msg);
     } break;
-    case WREN_ERROR_RUNTIME:
+    case PIGEON_ERROR_RUNTIME:
     {
       printf("[Runtime Error] %s\n", msg);
     } break;
@@ -240,27 +234,27 @@ void errorFn(WrenVM* vm, WrenErrorType errorType,
 int main()
 {
 
-  WrenConfiguration config;
-  wrenInitConfiguration(&config);
+  PigeonConfiguration config;
+  pigeonInitConfiguration(&config);
     config.writeFn = &writeFn;
     config.errorFn = &errorFn;
-  WrenVM* vm = wrenNewVM(&config);
+  PigeonVM* vm = pigeonNewVM(&config);
 
   const char* module = "main";
   const char* script = "System.print(\"I am running in a VM!\")";
 
-  WrenInterpretResult result = wrenInterpret(vm, module, script);
+  PigeonInterpretResult result = pigeonInterpret(vm, module, script);
 
   switch (result) {
-    case WREN_RESULT_COMPILE_ERROR:
+    case PIGEON_RESULT_COMPILE_ERROR:
       { printf("Compile Error!\n"); } break;
-    case WREN_RESULT_RUNTIME_ERROR:
+    case PIGEON_RESULT_RUNTIME_ERROR:
       { printf("Runtime Error!\n"); } break;
-    case WREN_RESULT_SUCCESS:
+    case PIGEON_RESULT_SUCCESS:
       { printf("Success!\n"); } break;
   }
 
-  wrenFreeVM(vm);
+  pigeonFreeVM(vm);
 
 }
 </pre>

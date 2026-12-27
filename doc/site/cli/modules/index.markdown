@@ -1,16 +1,9 @@
 ^title CLI Modules
 
-The Wren CLI executable extends the built in language modules with its own,
-which offer access to IO and other facilities for scripting.
+The Pigeon CLI includes the standard library modules for file and stream I/O,
+operating system facilities, scheduling, and timers. These modules run in the
+CLI host and may rely on platform services such as `liburing` on Linux.
 
-The CLI modules are deeply tied to [libuv][], each other, and other internals
-of the command-line app, so can't easily be separated out and pulled into host
-applications that want to embed Wren. Scripts written for the CLI then,
-are specific to the CLI unless another host implements the same API.
-
-[libuv]: http://libuv.org
-
-* [io](io)
-* [os](os)
-* [scheduler](scheduler)
-* [timer](timer)
+Scripts using these APIs require a host that provides the same modules. A minimal
+embedded Pigeon VM does not automatically provide every CLI facility unless the
+host builds and registers the standard library.

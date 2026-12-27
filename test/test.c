@@ -383,8 +383,8 @@
 
     Path* filePath = pathNew(module);
 
-    // Add a ".wren" file extension.
-    pathAppendString(filePath, ".wren");
+    // Add a ".pg" file extension.
+    pathAppendString(filePath, ".pg");
 
     char* source = readFile(filePath->chars);
     pathFree(filePath);

@@ -1,5 +1,5 @@
-#ifndef wren_strconv_h
-#define wren_strconv_h
+#ifndef pigeon_strconv_h
+#define pigeon_strconv_h
 
 #include "pigeon.h"
 

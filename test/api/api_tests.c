@@ -91,27 +91,27 @@ PigeonForeignClassMethods APITest_bindForeignClass(
 int APITest_Run(PigeonVM* vm, const char* inTestName)
 {
   testName = inTestName;
-  if (strstr(inTestName, "/call.wren") != NULL)
+  if (strstr(inTestName, "/call.pg") != NULL)
   {
     return callRunTests(vm);
   }
-  else if (strstr(inTestName, "/call_calls_foreign.wren") != NULL)
+  else if (strstr(inTestName, "/call_calls_foreign.pg") != NULL)
   {
     return callCallsForeignRunTests(vm);
   }
-  else if (strstr(inTestName, "/call_wren_call_root.wren") != NULL)
+  else if (strstr(inTestName, "/call_pigeon_call_root.pg") != NULL)
   {
-    return callWrenCallRootRunTests(vm);
+    return callPigeonCallRootRunTests(vm);
   }
-  else if (strstr(inTestName, "/reset_stack_after_call_abort.wren") != NULL)
+  else if (strstr(inTestName, "/reset_stack_after_call_abort.pg") != NULL)
   {
     return resetStackAfterCallAbortRunTests(vm);
   }
-  else if (strstr(inTestName, "/reset_stack_after_foreign_construct.wren") != NULL)
+  else if (strstr(inTestName, "/reset_stack_after_foreign_construct.pg") != NULL)
   {
     return resetStackAfterForeignConstructRunTests(vm);
   }
-  else if (strstr(inTestName, "/object_number.wren") != NULL)
+  else if (strstr(inTestName, "/object_number.pg") != NULL)
   {
     return objectNumberRunTests(vm);
   }

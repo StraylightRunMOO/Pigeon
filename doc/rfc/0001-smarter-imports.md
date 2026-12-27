@@ -1,5 +1,9 @@
 # Smarter Imports
 
+> This RFC is preserved from the upstream project this tree was derived from.
+> It describes that project's import design. Current Pigeon module docs live
+> under `doc/site/modularity.markdown`.
+
 **Note: This is now mostly implemented, though the implementation differs
 somewhat from this original proposal.**
 

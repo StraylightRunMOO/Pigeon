@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.15)
 
 project(Pigeon
     VERSION 0.5.0
-    DESCRIPTION "A small, fast, class-based concurrent scripting language (derived from Wren)"
+    DESCRIPTION "A small, fast, class-based concurrent scripting language"
     LANGUAGES C
 )
 
@@ -15,8 +15,12 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
 # ---------------------------------------------------------------------------
-# Memento 2.2.1 + Suspenders 1.1.1 (header-only). Prefer sibling checkouts.
+# Header-only deps. Prefer sibling checkouts; otherwise FetchContent these tags.
 # ---------------------------------------------------------------------------
+set(PIGEON_MEMENTO_GIT_TAG "v3.1.1")
+set(PIGEON_SUSPENDERS_GIT_TAG "v1.2.2")
+set(PIGEON_SWIZZ_GIT_TAG "v1.1.3")
+
 set(PIGEON_SUSPENDERS_SOURCE "" CACHE PATH "Optional local suspenders.h tree")
 set(PIGEON_MEMENTO_SOURCE "" CACHE PATH "Optional local memento tree")
 
@@ -34,14 +38,14 @@ else()
     FetchContent_Declare(
         memento
         GIT_REPOSITORY https://github.com/StraylightRunMOO/memento.git
-        GIT_TAG        v2.2.1
+        GIT_TAG        ${PIGEON_MEMENTO_GIT_TAG}
         GIT_SHALLOW    TRUE
     )
     FetchContent_GetProperties(memento)
     if(NOT memento_POPULATED)
         FetchContent_Populate(memento)
     endif()
-    message(STATUS "Memento: FetchContent v2.2.1 -> ${memento_SOURCE_DIR}")
+    message(STATUS "Memento: FetchContent ${PIGEON_MEMENTO_GIT_TAG} -> ${memento_SOURCE_DIR}")
 endif()
 set(MEMENTO_INCLUDE_DIR "${memento_SOURCE_DIR}/include")
 
@@ -52,14 +56,14 @@ else()
     FetchContent_Declare(
         suspenders
         GIT_REPOSITORY https://github.com/StraylightRunMOO/suspenders.h.git
-        GIT_TAG        v1.1.1
+        GIT_TAG        ${PIGEON_SUSPENDERS_GIT_TAG}
         GIT_SHALLOW    TRUE
     )
     FetchContent_GetProperties(suspenders)
     if(NOT suspenders_POPULATED)
         FetchContent_Populate(suspenders)
     endif()
-    message(STATUS "Suspenders: FetchContent v1.1.1 -> ${suspenders_SOURCE_DIR}")
+    message(STATUS "Suspenders: FetchContent ${PIGEON_SUSPENDERS_GIT_TAG} -> ${suspenders_SOURCE_DIR}")
 endif()
 set(SUSPENDERS_INCLUDE_DIR "${suspenders_SOURCE_DIR}/include")
 
@@ -79,14 +83,14 @@ else()
     FetchContent_Declare(
         swizz
         GIT_REPOSITORY https://github.com/StraylightRunMOO/swizz.h.git
-        GIT_TAG        main
+        GIT_TAG        ${PIGEON_SWIZZ_GIT_TAG}
         GIT_SHALLOW    TRUE
     )
     FetchContent_GetProperties(swizz)
     if(NOT swizz_POPULATED)
         FetchContent_Populate(swizz)
     endif()
-    message(STATUS "Swizz: FetchContent -> ${swizz_SOURCE_DIR}")
+    message(STATUS "Swizz: FetchContent ${PIGEON_SWIZZ_GIT_TAG} -> ${swizz_SOURCE_DIR}")
 endif()
 set(SWIZZ_INCLUDE_DIR "${swizz_SOURCE_DIR}")
 
@@ -121,44 +125,44 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
-# Wren VM source files (wren_runtime.c is the Memento + Suspenders impl TU)
-set(WREN_VM_SOURCES
-    src/vm/wren_compiler.c
-    src/vm/wren_core.c
-    src/vm/wren_debug.c
-    src/vm/wren_primitive.c
-    src/vm/wren_utils.c
-    src/vm/wren_value.c
-    src/vm/wren_vm.c
-    src/vm/wren_iterator.c
-    src/vm/wren_runtime.c
+# Pigeon VM source files (pigeon_runtime.c is the Memento + Suspenders impl TU)
+set(PIGEON_VM_SOURCES
+    src/vm/pigeon_compiler.c
+    src/vm/pigeon_core.c
+    src/vm/pigeon_debug.c
+    src/vm/pigeon_primitive.c
+    src/vm/pigeon_utils.c
+    src/vm/pigeon_value.c
+    src/vm/pigeon_vm.c
+    src/vm/pigeon_iterator.c
+    src/vm/pigeon_runtime.c
 )
 
-set(WREN_VM_HEADERS
-    src/vm/wren_common.h
-    src/vm/wren_compiler.h
-    src/vm/wren_core.h
-    src/vm/wren_debug.h
-    src/vm/wren_math.h
-    src/vm/wren_opcodes.h
-    src/vm/wren_primitive.h
-    src/vm/wren_utils.h
-    src/vm/wren_value.h
-    src/vm/wren_vm.h
+set(PIGEON_VM_HEADERS
+    src/vm/pigeon_common.h
+    src/vm/pigeon_compiler.h
+    src/vm/pigeon_core.h
+    src/vm/pigeon_debug.h
+    src/vm/pigeon_math.h
+    src/vm/pigeon_opcodes.h
+    src/vm/pigeon_primitive.h
+    src/vm/pigeon_utils.h
+    src/vm/pigeon_value.h
+    src/vm/pigeon_vm.h
 )
 
-# Wren optional modules
-set(WREN_OPT_SOURCES
-    src/optional/wren_opt_random.c
+# Pigeon optional modules
+set(PIGEON_OPT_SOURCES
+    src/optional/pigeon_opt_random.c
 )
 
-set(WREN_OPT_HEADERS
-    src/optional/wren_opt_random.h
+set(PIGEON_OPT_HEADERS
+    src/optional/pigeon_opt_random.h
 )
 
-# Wren standard library modules
-set(WREN_STDLIB_SOURCES
-    src/std/wren_stdlib.c
+# Pigeon standard library modules
+set(PIGEON_STDLIB_SOURCES
+    src/std/pigeon_stdlib.c
     src/std/io/io.c
     src/std/fs/fs.c
     src/std/os/os.c
@@ -172,22 +176,38 @@ set(WREN_STDLIB_SOURCES
     src/std/encoding/json/json.c
 )
 
-# .c files #include generated .wren.inc; rebuild when the Wren source changes.
+# .c files #include generated .pg.inc; rebuild when the Pigeon source changes.
+set_source_files_properties(src/vm/pigeon_core.c PROPERTIES
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/vm/pigeon_core.pg.inc)
+set_source_files_properties(src/optional/pigeon_opt_random.c PROPERTIES
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/optional/pigeon_opt_random.pg.inc)
+set_source_files_properties(src/optional/pigeon_opt_meta.c PROPERTIES
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/optional/pigeon_opt_meta.pg.inc)
 set_source_files_properties(src/std/fs/fs.c PROPERTIES
-    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/fs/fs.wren.inc)
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/fs/fs.pg.inc)
 set_source_files_properties(src/std/io/io.c PROPERTIES
-    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/io/io.wren.inc)
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/io/io.pg.inc)
 set_source_files_properties(src/std/os/os.c PROPERTIES
-    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/os/os.wren.inc)
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/os/os.pg.inc)
 set_source_files_properties(src/std/time/time.c PROPERTIES
-    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/time/time.wren.inc)
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/time/time.pg.inc)
+set_source_files_properties(src/std/strconv/strconv.c PROPERTIES
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/strconv/strconv.pg.inc)
+set_source_files_properties(src/std/math/math.c PROPERTIES
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/math/math.pg.inc)
 set_source_files_properties(src/std/math/random/random_module.c PROPERTIES
-    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/math/random/random.wren.inc)
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/math/random/random.pg.inc)
+set_source_files_properties(src/std/strings/strings.c PROPERTIES
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/strings/strings.pg.inc)
+set_source_files_properties(src/std/meta/meta.c PROPERTIES
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/meta/meta.pg.inc)
+set_source_files_properties(src/std/meta/reflection/reflection.c PROPERTIES
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/meta/reflection/reflection.pg.inc)
 set_source_files_properties(src/std/encoding/json/json.c PROPERTIES
-    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/encoding/json/json.wren.inc)
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/std/encoding/json/json.pg.inc)
 
-set(WREN_STDLIB_HEADERS
-    src/std/wren_stdlib.h
+set(PIGEON_STDLIB_HEADERS
+    src/std/pigeon_stdlib.h
     src/std/io/io.h
     src/std/fs/fs.h
     src/std/os/os.h
@@ -202,25 +222,22 @@ set(WREN_STDLIB_HEADERS
     src/std/encoding/json/json.h
 )
 
-# Public headers. wren.h / wren.hpp are a one-release compatibility shim.
-set(WREN_PUBLIC_HEADERS
+# Public headers.
+set(PIGEON_PUBLIC_HEADERS
     src/include/pigeon.h
     src/include/pigeon.hpp
-    src/include/wren.h
-    src/include/wren.hpp
 )
 
-# Static library target (libpigeon.a). `wren` remains an in-tree alias.
+# Static library target (libpigeon.a).
 add_library(pigeon STATIC
-    ${WREN_VM_SOURCES}
-    ${WREN_VM_HEADERS}
-    ${WREN_OPT_SOURCES}
-    ${WREN_OPT_HEADERS}
-    ${WREN_STDLIB_SOURCES}
-    ${WREN_STDLIB_HEADERS}
-    ${WREN_PUBLIC_HEADERS}
+    ${PIGEON_VM_SOURCES}
+    ${PIGEON_VM_HEADERS}
+    ${PIGEON_OPT_SOURCES}
+    ${PIGEON_OPT_HEADERS}
+    ${PIGEON_STDLIB_SOURCES}
+    ${PIGEON_STDLIB_HEADERS}
+    ${PIGEON_PUBLIC_HEADERS}
 )
-add_library(wren ALIAS pigeon)
 add_library(Pigeon::pigeon ALIAS pigeon)
 
 target_include_directories(pigeon
@@ -244,15 +261,14 @@ endif()
 
 # Shared library target (libpigeon.so)
 add_library(pigeon_shared SHARED
-    ${WREN_VM_SOURCES}
-    ${WREN_VM_HEADERS}
-    ${WREN_OPT_SOURCES}
-    ${WREN_OPT_HEADERS}
-    ${WREN_STDLIB_SOURCES}
-    ${WREN_STDLIB_HEADERS}
-    ${WREN_PUBLIC_HEADERS}
+    ${PIGEON_VM_SOURCES}
+    ${PIGEON_VM_HEADERS}
+    ${PIGEON_OPT_SOURCES}
+    ${PIGEON_OPT_HEADERS}
+    ${PIGEON_STDLIB_SOURCES}
+    ${PIGEON_STDLIB_HEADERS}
+    ${PIGEON_PUBLIC_HEADERS}
 )
-add_library(wren_shared ALIAS pigeon_shared)
 add_library(Pigeon::pigeon_shared ALIAS pigeon_shared)
 
 set_target_properties(pigeon_shared PROPERTIES
@@ -313,15 +329,15 @@ endif()
 
 # Test executable
 if(BUILD_TESTS)
-    file(GLOB WREN_API_TEST_SOURCES test/api/*.c)
-    file(GLOB WREN_API_TEST_HEADERS test/api/*.h)
+    file(GLOB PIGEON_API_TEST_SOURCES test/api/*.c)
+    file(GLOB PIGEON_API_TEST_HEADERS test/api/*.h)
 
     add_executable(pigeon_test
         test/main.c
         test/test.c
         test/test.h
-        ${WREN_API_TEST_SOURCES}
-        ${WREN_API_TEST_HEADERS}
+        ${PIGEON_API_TEST_SOURCES}
+        ${PIGEON_API_TEST_HEADERS}
     )
 
     target_include_directories(pigeon_test PRIVATE
@@ -351,7 +367,7 @@ install(TARGETS pigeon pigeon_shared
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-install(FILES ${WREN_PUBLIC_HEADERS}
+install(FILES ${PIGEON_PUBLIC_HEADERS}
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
@@ -381,21 +397,4 @@ install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/PigeonConfig.cmake
     ${CMAKE_CURRENT_BINARY_DIR}/PigeonConfigVersion.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Pigeon
-)
-
-# One-release find_package(Wren) wrapper.
-configure_package_config_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/WrenConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/WrenConfig.cmake
-    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Wren
-)
-write_basic_package_version_file(
-    ${CMAKE_CURRENT_BINARY_DIR}/WrenConfigVersion.cmake
-    VERSION ${PROJECT_VERSION}
-    COMPATIBILITY SameMajorVersion
-)
-install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/WrenConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/WrenConfigVersion.cmake
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Wren
 )

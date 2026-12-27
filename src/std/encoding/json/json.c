@@ -7,7 +7,7 @@
 
 #include "json.h"
 #include "pigeon.h"
-#include "wren_common.h"
+#include "pigeon_common.h"
 
 #define JSON_MAX_SLOTS 64
 
@@ -363,7 +363,7 @@ static void jsonEncodeString(PigeonVM* vm) {
   free(buf);
 }
 
-#include "json.wren.inc"
+#include "json.pg.inc"
 
 const char* pigeonJsonSource() {
   return jsonModuleSource;

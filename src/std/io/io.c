@@ -6,7 +6,7 @@
 
 #include "io.h"
 #include "pigeon.h"
-#include "wren_common.h"
+#include "pigeon_common.h"
 
 // Reader.read_(fd, n) — byte-exact, may contain NULs.
 static void readerRead(PigeonVM* vm) {
@@ -123,7 +123,7 @@ static void pipeCreate(PigeonVM* vm) {
   pigeonInsertInList(vm, 0, -1, 1);
 }
 
-#include "io.wren.inc"
+#include "io.pg.inc"
 
 const char* pigeonIoSource() {
   return ioModuleSource;

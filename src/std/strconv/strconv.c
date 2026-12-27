@@ -6,8 +6,8 @@
 
 #include "strconv.h"
 #include "pigeon.h"
-#include "wren_common.h"
-#include "wren_vm.h"
+#include "pigeon_common.h"
+#include "pigeon_vm.h"
 
 // Parse integer with base
 static void strconvParseInt(PigeonVM* vm) {
@@ -190,7 +190,7 @@ static void strconvIsFloat(PigeonVM* vm) {
   pigeonSetSlotBool(vm, 0, errno == 0 && *end == '\0');
 }
 
-#include "strconv.wren.inc"
+#include "strconv.pg.inc"
 
 const char* pigeonStrconvSource() {
   return strconvModuleSource;

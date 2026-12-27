@@ -8,20 +8,20 @@ into two problems:
 
 2. You want to reuse pieces of them across different programs.
 
-To address those, Wren has a simple module system. A file containing Wren code
+To address those, Pigeon has a simple module system. A file containing Pigeon code
 defines a *module*. A module can use the code defined in another module by
 *importing* it. You can break big programs into smaller modules that you
 import, and you can reuse code by having multiple programs share the use of a
 single module.
 
-Wren does not have a single global scope. Instead, each module has its own
+Pigeon does not have a single global scope. Instead, each module has its own
 top-level scope independent of all other modules. This means, for example, that
 two modules can define a top-level variable with the same name without causing
 a name collision. Each module is, well, modular.
 
 ## Importing, briefly
 
-When you run Wren and give it a file name to execute, the contents of that file
+When you run Pigeon and give it a file name to execute, the contents of that file
 define the "main" module that execution starts at. To load and execute other
 modules, you use an import statement:
 
@@ -77,40 +77,40 @@ for it. The import specifies a *name*&mdash;some arbitrary string that is used
 to uniquely identify the module. The embedding application controls how that
 string is used to locate a blob of source code.
 
-When the host application creates a new Wren VM, it provides a module loader
+When the host application creates a new Pigeon VM, it provides a module loader
 function:
 
 <pre class="snippet" data-lang="c">
-WrenConfiguration config;
+PigeonConfiguration config;
 config.loadModuleFn = loadModule;
 
 // Other configuration...
 
-WrenVM* vm = wrenNewVM(&config);
+PigeonVM* vm = pigeonNewVM(&config);
 </pre>
 
 That function has this signature:
 
 <pre class="snippet" data-lang="c">
-WrenLoadModuleResult WrenLoadModuleFn(WrenVM* vm, const char* name);
+PigeonLoadModuleResult PigeonLoadModuleFn(PigeonVM* vm, const char* name);
 </pre>
 
 Whenever a module is imported, the VM calls this and passes it the name of the
 module. The embedder is expected to return the source code contents of the
-module in a `WrenLoadModuleResult`. When you embed Wren in your app, you can handle
+module in a `PigeonLoadModuleResult`. When you embed Pigeon in your app, you can handle
 this however you want: reach out to the file system, look inside resources bundled
 into your app, whatever.
 
 You can return the source field as `NULL` from this function to indicate that a module
-couldn't be found. When you do this, Wren will report it as a runtime error.
+couldn't be found. When you do this, Pigeon will report it as a runtime error.
 
 ### The command-line loader
 
-The [Wren CLI command-line tool](getting-started.html#using-the-wren-cli) has a very simple
-lookup process. It appends the module name and ".wren" to the directory where
+The [Pigeon CLI command-line tool](getting-started.html#using-the-pigeon-cli) has a very simple
+lookup process. It appends the module name and ".pg" to the directory where
 the main module was loaded and looks for that file. So, let's say you run:
 
-    $ wren code/my_program.wren
+    $ pigeon code/my_program.pg
 
 And that main module has:
 
@@ -118,7 +118,7 @@ And that main module has:
 import "some/module"
 </pre>
 
-Then the command-line VM will try to find `/code/some/module.wren`. By
+Then the command-line VM will try to find `/code/some/module.pg`. By
 convention, forward slashes should be used as path separators, even on Windows,
 to help ensure your scripts are platform-independent. (Forward slashes are a
 valid separator on Windows, but backslashes are not valid on other OSes.)
@@ -153,7 +153,7 @@ These are simply variables declared outside of any
 [method](classes.html#methods) or [function](functions.html).
 
 These are visible to anything inside the module, but they can also be
-*exported* and used by other modules. When Wren executes an import like:
+*exported* and used by other modules. When Pigeon executes an import like:
 
 <pre class="snippet">
 import "beverages" for Coffee, Tea
@@ -181,17 +181,17 @@ a *tree* of modules if there are no *shared imports*. But consider a program
 like:
 
 <pre class="snippet">
-// main.wren
+// main.pg
 import "a"
 import "b"
 
-// a.wren
+// a.pg
 import "shared"
 
-// b.wren
+// b.pg
 import "shared"
 
-// shared.wren
+// shared.pg
 System.print("Shared!")
 </pre>
 
@@ -200,8 +200,8 @@ state, we only want a single copy of that in memory. To handle this, a module's
 code is only executed the *first* time it is loaded. After that, importing the
 module again just looks up the previously loaded module.
 
-Internally, Wren maintains a map of every module it has previously loaded. When
-a module is imported, Wren looks for it in that map first before it calls out
+Internally, Pigeon maintains a map of every module it has previously loaded. When
+a module is imported, Pigeon looks for it in that map first before it calls out
 to the embedder for its source.
 
 In other words, in that list of steps above, there's an implicit zeroth step:
@@ -227,15 +227,15 @@ it will be found in the registry and the cycle is short-circuited.
 For example:
 
 <pre class="snippet">
-// main.wren
+// main.pg
 import "a"
 
-// a.wren
+// a.pg
 System.print("start a")
 import "b"
 System.print("end a")
 
-// b.wren
+// b.pg
 System.print("start b")
 import "a"
 System.print("end b")
@@ -251,59 +251,59 @@ This program runs successfully and prints:
 Where you have to be careful is binding variables. Consider:
 
 <pre class="snippet">
-// main.wren
+// main.pg
 import "a"
 
-// a.wren
+// a.pg
 import "b" for B
 var A = "a variable"
 
-// b.wren
+// b.pg
 import "a" for A
 var B = "b variable"
 </pre>
 
-The import of "a" in b.wren will fail here. If you trace the execution, you
+The import of "a" in b.pg will fail here. If you trace the execution, you
 get:
 
-1. Execute `import "a"` in "main.wren". That suspends "main.wren".
-2. Execute `import "b"` in "a.wren". That suspends "a.wren".
-3. Execute `import "a"` in "b.wren". Since "a" is already in the module map,
+1. Execute `import "a"` in "main.pg". That suspends "main.pg".
+2. Execute `import "b"` in "a.pg". That suspends "a.pg".
+3. Execute `import "a"` in "b.pg". Since "a" is already in the module map,
    this does *not* suspend it.
 
 Instead, we look for a variable named `A` in that module. But it hasn't been
-defined yet since "a.wren" is still sitting on the `import "b" for B` line
+defined yet since "a.pg" is still sitting on the `import "b" for B` line
 before the declaration. To get this to work, you would need to move the
 variable declaration above the import:
 
 <pre class="snippet">
-// main.wren
+// main.pg
 import "a"
 
-// a.wren
+// a.pg
 var A = "a variable"
 import "b" for B
 
-// b.wren
+// b.pg
 import "a" for A
 var B = "b variable"
 </pre>
 
 Now when we run it, we get:
 
-1. Execute `import "a"` in "main.wren". That suspends "main.wren".
-2. Define `A` in "a.wren".
-2. Execute `import "b"` in "a.wren". That suspends "a.wren".
-3. Execute `import "a"` in "b.wren". Since "a" is already in the module map,
+1. Execute `import "a"` in "main.pg". That suspends "main.pg".
+2. Define `A` in "a.pg".
+2. Execute `import "b"` in "a.pg". That suspends "a.pg".
+3. Execute `import "a"` in "b.pg". Since "a" is already in the module map,
    this does *not* suspend it. It looks up `A`, which has already been defined,
    and binds it.
-4. Define `B` in "b.wren".
-5. Complete "b.wren".
-6. Look up `B` in "b.wren" and bind it in "a.wren".
-7. Resume "a.wren".
+4. Define `B` in "b.pg".
+5. Complete "b.pg".
+6. Look up `B` in "b.pg" and bind it in "a.pg".
+7. Resume "a.pg".
 
 This sounds super hairy, but that's because cyclic dependencies are hairy in
-general. The key point here is that Wren *can* handle them in the rare cases
+general. The key point here is that Pigeon *can* handle them in the rare cases
 where you need them.
 
 ## Exiting a module early

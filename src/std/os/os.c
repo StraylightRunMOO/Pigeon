@@ -4,7 +4,7 @@
 
 #include "os.h"
 #include "pigeon.h"
-#include "wren_common.h"
+#include "pigeon_common.h"
 
 // Populated by pigeonOsSetArgs() at startup.
 static int   g_argc = 0;
@@ -38,7 +38,7 @@ static void osExit(PigeonVM* vm) {
   exit(code);
 }
 
-#include "os.wren.inc"
+#include "os.pg.inc"
 
 const char* pigeonOsSource() {
   return osModuleSource;

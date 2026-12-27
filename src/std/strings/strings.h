@@ -1,8 +1,8 @@
-#ifndef wren_strings_h
-#define wren_strings_h
+#ifndef pigeon_strings_h
+#define pigeon_strings_h
 
 #include "pigeon.h"
-#include "wren_common.h"
+#include "pigeon_common.h"
 
 // strings module - String utilities
 const char* pigeonStringsSource();

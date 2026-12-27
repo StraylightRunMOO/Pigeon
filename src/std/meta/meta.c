@@ -2,8 +2,8 @@
 
 #include <string.h>
 
-#include "wren_vm.h"
-#include "meta.wren.inc"
+#include "pigeon_vm.h"
+#include "meta.pg.inc"
 
 // Foreign method: compile source code
 static void metaCompile(PigeonVM* vm)

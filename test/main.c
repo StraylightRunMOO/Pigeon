@@ -1,7 +1,7 @@
 #include "./test.h"
 #include "./api/api_tests.h"
 #include "./api/object_number.h"
-#include "../src/std/wren_stdlib.h"
+#include "../src/std/pigeon_stdlib.h"
 
 #include <stdio.h>
 #include <string.h>

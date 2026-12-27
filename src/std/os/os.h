@@ -1,5 +1,5 @@
-#ifndef wren_os_h
-#define wren_os_h
+#ifndef pigeon_os_h
+#define pigeon_os_h
 
 #include "pigeon.h"
 

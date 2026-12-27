@@ -9,8 +9,8 @@
 #include "random_module.h"
 #include "random.h"
 #include "pigeon.h"
-#include "wren_common.h"
-#include "wren_vm.h"
+#include "pigeon_common.h"
+#include "pigeon_vm.h"
 
 // Algorithm types
 #define ALG_XOSHIRO256PP    0
@@ -78,7 +78,7 @@ static void randomNextUint64(PigeonVM* vm) {
       result = xoshiro256pp_next(&prng->state.xoshiro256);
   }
   
-  // Return as double (Wren numbers are doubles)
+  // Return as double (Pigeon numbers are doubles)
   pigeonSetSlotDouble(vm, 0, (double)result);
 }
 
@@ -120,7 +120,7 @@ static void randomInitState(PigeonVM* vm) {
   (void)vm;
 }
 
-#include "random.wren.inc"
+#include "random.pg.inc"
 
 const char* pigeonRandomModuleSource() {
   return randomModuleSource;

@@ -8,8 +8,8 @@
 
 #include "time.h"
 #include "pigeon.h"
-#include "wren_common.h"
-#include "wren_vm.h"
+#include "pigeon_common.h"
+#include "pigeon_vm.h"
 
 // Get current time as Unix timestamp
 static void timeNow(PigeonVM* vm) {
@@ -141,7 +141,7 @@ static void timeFormat(PigeonVM* vm) {
   pigeonSetSlotString(vm, 0, buf);
 }
 
-#include "time.wren.inc"
+#include "time.pg.inc"
 
 const char* pigeonTimeSource() {
   return timeModuleSource;

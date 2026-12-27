@@ -3,6 +3,10 @@
 
 ---
 
+> This post is preserved from the upstream project this tree was derived from.
+> It describes that project's history, website, and API names. Current Pigeon
+> documentation lives in the rest of this site.
+
 This post is all about the 0.4.0 release since it's a big one!   
 <small>(A separate post for 0.5.0 goals would likely come later.)</small>
 

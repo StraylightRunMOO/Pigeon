@@ -2,8 +2,14 @@
 
 ### Product
 - **Rebrand to Pigeon.** Public C API is `pigeon.h` (`PigeonVM`, `pigeonInterpret`, …).
-  `wren.h` is a one-release compatibility shim. CMake package is `Pigeon`
-  (`libpigeon`, CLI `pigeon`, test harness `pigeon_test`). Version is 0.5.0.
+  The CMake package is `Pigeon` (`libpigeon`, CLI `pigeon`, test harness
+  `pigeon_test`). Version is 0.5.0.
+- **Compatibility API removed.** Previous compatibility headers, C symbols,
+  target aliases, and CMake packages are gone. Embedders use the Pigeon API and
+  `find_package(Pigeon)`.
+- **Source extension changed.** Pigeon scripts use `.pg`; generated core and
+  module sources use `.pg.inc`. Regenerate them with
+  `util/pigeon_to_c_string.py`, passing the output path before the input path.
 
 ### VM
 - Numeric infix `+ - * /` emit dedicated opcodes with a Num/Num fast path
@@ -13,38 +19,46 @@
 
 ### Language
 - **New `fn` syntax**: Anonymous functions now use the `fn` keyword instead of `Fn.new`:
-  ```wren
+  ```pigeon
   // Before:
   var f = Fn.new { |a, b| a + b }
-  
+
   // After:
   var f = fn (a, b) { a + b }
   ```
 - **Method call syntactic sugar**: Methods can be called without parentheses when no arguments are needed:
-  ```wren
+  ```pigeon
   obj.method  // Same as obj.method()
   ```
 - **Function call syntactic sugar**: The `.call()` method on functions can be omitted:
-  ```wren
+  ```pigeon
   var f = fn { 42 }
   f()       // Same as f.call()
   ```
 - **0 is now falsy**: The number `0` is now considered falsy in boolean contexts:
-  ```wren
+  ```pigeon
   System.print(0 || "default")  // Prints: default
   ```
 - **Object Number literals**: New `#123` syntax allows embedding foreign objects via C callback:
-  ```wren
+  ```pigeon
   var obj = #123  // Calls user-defined callback to create value
   ```
 - **Improved `this`/`super` resolution**: Fixed resolution of `this` and `super` in closures within methods.
 
 ### Build System
 - Migrated from Premake/Make to CMake for cross-platform building.
-- See [BUILD.md](../BUILD.md) for detailed build instructions.
+- Configuration macros use the `PIGEON_` prefix, including
+  `PIGEON_NAN_TAGGING` and `PIGEON_OPT_*`.
+- See [BUILD.md](../../BUILD.md) for detailed build instructions.
 
 ### API
-- Added `objectNumberFn` callback to `WrenConfiguration` for handling Object Number literals.
+- Added `objectNumberFn` callback to `PigeonConfiguration` for handling Object Number literals.
+
+## Upstream history (pre-0.5)
+
+The notes below are preserved from the upstream project this tree was derived
+from. They describe that project's releases, API names, and website. Current
+Pigeon documentation and the 0.5.0 notes above are authoritative for this tree.
 
 ## 0.4.0
 

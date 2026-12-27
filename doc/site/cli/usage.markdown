@@ -1,23 +1,26 @@
-^title Wren CLI Usage
+^title Pigeon CLI Usage
 
 ---
 
+Build the CLI with CMake:
 
-You can [download a build for your OS from the releases page](https://github.com/wren-lang/wren-cli/releases).
+<pre class="snippet" data-lang="bash">
+cmake -B build
+cmake --build build --target pigeon_cli
+</pre>
+
+The resulting executable is `build/bin/pigeon` (`pigeon.exe` on Windows).
 
 ### Interactive mode
 
-If you just run `wren_cli` without any arguments, it starts the interpreter in
-interactive mode, where you can type in a line of code, and it immediately executes
-it. You can exit the interpreter using good old Ctrl-C or Ctrl-D.
-
-Here's something to try:
+Run `pigeon` without arguments to start the interactive interpreter. Enter code
+at the prompt and use Ctrl-C or Ctrl-D to exit.
 
 <pre class="snippet">
 System.print("Hello, world!")
 </pre>
 
-Or a little more exciting:
+Or try a loop:
 
 <pre class="snippet">
 for (i in 1..10) System.print("Counting up %(i)")
@@ -25,9 +28,7 @@ for (i in 1..10) System.print("Counting up %(i)")
 
 ### Running scripts
 
-The standalone interpreter can also load scripts from files and run them. Just
-pass the name of the script to `wren_cli`. Create a file named "my_script.wren" in
-your favorite text editor and paste this into it:
+Pass a `.pg` source file to the executable. Create `my_script.pg`:
 
 <pre class="snippet">
 for (yPixel in 0...24) {
@@ -52,4 +53,8 @@ for (yPixel in 0...24) {
 
 Now run:
 
-    $ ./wren_cli my_script.wren
+<pre class="snippet" data-lang="bash">
+./build/bin/pigeon my_script.pg
+</pre>
+
+Arguments after the script path are available through the `Process` class.

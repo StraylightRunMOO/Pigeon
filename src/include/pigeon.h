@@ -1,9 +1,8 @@
 #ifndef pigeon_h
 #define pigeon_h
 
-/* Pigeon 0.5 — a class-based scripting language derived from Wren
- * (https://wren.io, MIT, Robert Nystrom and contributors).
- * This header is the public C API. <wren.h> is a one-release compatibility shim.
+/* Pigeon 0.5 — a class-based concurrent scripting language.
+ * This header is the public C API.
  */
 
 

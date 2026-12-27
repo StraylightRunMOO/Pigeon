@@ -1,14 +1,14 @@
-# Wren Tools
+# Pigeon Tools
 
-This directory contains useful tools for working with Wren.
+This directory contains useful tools for working with Pigeon.
 
-## wren_repl - Interactive REPL
+## pigeon - Interactive REPL
 
-A full-featured Read-Eval-Print Loop for experimenting with Wren code interactively.
+A full-featured Read-Eval-Print Loop for experimenting with Pigeon code interactively.
 
 ### Building
 
-The REPL is built automatically when you build the Wren project with CMake:
+The REPL is built automatically when you build the Pigeon project with CMake:
 
 ```bash
 mkdir build && cd build
@@ -16,7 +16,7 @@ cmake ..
 cmake --build .
 ```
 
-The REPL binary will be located at `build/bin/wren_repl`.
+The REPL binary will be located at `build/bin/pigeon`.
 
 ### Usage
 
@@ -25,32 +25,32 @@ The REPL binary will be located at `build/bin/wren_repl`.
 Simply run the REPL:
 
 ```bash
-./build/bin/wren_repl
+./build/bin/pigeon
 ```
 
-You'll see a welcome banner and prompt where you can enter Wren expressions and statements:
+You'll see a welcome banner and prompt where you can enter Pigeon expressions and statements:
 
 ```
-wren> 2 + 2
+pigeon> 2 + 2
 4
 
-wren> var x = 10
+pigeon> var x = 10
 
-wren> x * 5
+pigeon> x * 5
 50
 
-wren> System.print("Hello!")
+pigeon> System.print("Hello!")
 Hello!
 
-wren> [1, 2, 3].map {|n| n * 2 }
+pigeon> [1, 2, 3].map {|n| n * 2 }
 ```
 
 #### Execute a File Then Enter REPL
 
-You can execute a Wren file and then enter the REPL with that context:
+You can execute a Pigeon file and then enter the REPL with that context:
 
 ```bash
-./build/bin/wren_repl my_script.wren
+./build/bin/pigeon my_script.pg
 ```
 
 ### Commands
@@ -67,13 +67,13 @@ The REPL supports several dot commands:
 
 **Expression Auto-Print**: Simple expressions without semicolons are automatically printed:
 ```
-wren> 10 + 20
+pigeon> 10 + 20
 30
 ```
 
 **Multi-line Input**: The REPL automatically detects incomplete blocks and allows multi-line input:
 ```
-wren> class Point {
+pigeon> class Point {
 ....>   construct new(x, y) {
 ....>     _x = x
 ....>     _y = y
@@ -91,9 +91,9 @@ wren> class Point {
 
 **Statement Support**: Both statements and expressions work:
 ```
-wren> var x = 5         // Statement
-wren> x + 10            // Expression - prints 15
-wren> if (x > 3) System.print("yes")   // Statement
+pigeon> var x = 5         // Statement
+pigeon> x + 10            // Expression - prints 15
+pigeon> if (x > 3) System.print("yes")   // Statement
 yes
 ```
 
@@ -108,25 +108,25 @@ yes
 
 ```bash
 # Basic arithmetic
-wren> 2 + 2 * 3
+pigeon> 2 + 2 * 3
 8
 
 # Variables
-wren> var name = "Wren"
-wren> "Hello, " + name + "!"
-Hello, Wren!
+pigeon> var name = "Pigeon"
+pigeon> "Hello, " + name + "!"
+Hello, Pigeon!
 
 # Lists and functional operations
-wren> var nums = [1, 2, 3, 4, 5]
-wren> nums.map {|n| n * n }
+pigeon> var nums = [1, 2, 3, 4, 5]
+pigeon> nums.map {|n| n * n }
 
 # Classes
-wren> class Greeter {
+pigeon> class Greeter {
 ....>   construct new(name) { _name = name }
 ....>   greet() { System.print("Hello, " + _name) }
 ....> }
-wren> var g = Greeter.new("World")
-wren> g.greet()
+pigeon> var g = Greeter.new("World")
+pigeon> g.greet()
 Hello, World
 ```
 

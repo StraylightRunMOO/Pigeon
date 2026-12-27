@@ -20,7 +20,7 @@ static void multipleInterpretCalls(PigeonVM* vm)
 
   bool correct = true;
 
-  // Handles should be valid across calls into Wren code.
+  // Handles should be valid across calls into Pigeon code.
   PigeonHandle* absMethod = pigeonMakeCallHandle(otherVM, "abs");
 
   result = pigeonInterpret(otherVM, "main", "import \"random\" for Random");

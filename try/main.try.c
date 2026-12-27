@@ -3,15 +3,15 @@
 #include <stdio.h>
 #include <string.h>
 
-static WrenVM* vm = NULL;
+static PigeonVM* vm = NULL;
 
-//This is a simple program that exposes wren to the browser
-//for https://wren.io/try and runs scripts.
+// This is a simple program that exposes Pigeon to the browser
+// Try page and runs scripts.
 
-static WrenVM* initVM()
+static PigeonVM* initVM()
 {
-  WrenConfiguration config;
-  wrenInitConfiguration(&config);
+  PigeonConfiguration config;
+  pigeonInitConfiguration(&config);
 
   config.resolveModuleFn = resolveModule;
   config.loadModuleFn = readModule;
@@ -21,18 +21,18 @@ static WrenVM* initVM()
   // Might be a more reasonable value, 
   // but since this is simple, keep it simple.
   config.initialHeapSize = 1024 * 1024 * 100;
-  return wrenNewVM(&config);
+  return pigeonNewVM(&config);
 }
 
 //The endpoint we call from the browser
-int wren_compile(const char* input) {
-  WrenVM* vm = initVM();
-  WrenInterpretResult result = wrenInterpret(vm, "compile", input);
-  wrenFreeVM(vm);
+int pigeon_compile(const char* input) {
+  PigeonVM* vm = initVM();
+  PigeonInterpretResult result = pigeonInterpret(vm, "compile", input);
+  pigeonFreeVM(vm);
   return (int)result;
 }
 
-//Main not used, but required. We call wren_compile directly.
+//Main not used, but required. We call pigeon_compile directly.
 int main(int argc, const char* argv[]) {
   return 0;
 }

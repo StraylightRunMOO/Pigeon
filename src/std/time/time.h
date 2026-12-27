@@ -1,5 +1,5 @@
-#ifndef wren_time_h
-#define wren_time_h
+#ifndef pigeon_time_h
+#define pigeon_time_h
 
 #include "pigeon.h"
 

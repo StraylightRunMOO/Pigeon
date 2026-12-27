@@ -11,38 +11,38 @@ ifndef verbose
 endif
 
 ifeq ($(config),debug_32bit)
-  wren_config = debug_32bit
-  wren_try_config = debug_32bit
+  pigeon_config = debug_32bit
+  pigeon_try_config = debug_32bit
 
 else ifeq ($(config),release_32bit)
-  wren_config = release_32bit
-  wren_try_config = release_32bit
+  pigeon_config = release_32bit
+  pigeon_try_config = release_32bit
 
 else
   $(error "invalid configuration $(config)")
 endif
 
-PROJECTS := wren wren_try
+PROJECTS := pigeon pigeon_try
 
 .PHONY: all clean help $(PROJECTS) 
 
 all: $(PROJECTS)
 
-wren:
-ifneq (,$(wren_config))
-	@echo "==== Building wren ($(wren_config)) ===="
-	@${MAKE} --no-print-directory -C . -f wren.make config=$(wren_config)
+pigeon:
+ifneq (,$(pigeon_config))
+	@echo "==== Building pigeon ($(pigeon_config)) ===="
+	@${MAKE} --no-print-directory -C . -f pigeon.make config=$(pigeon_config)
 endif
 
-wren_try: wren
-ifneq (,$(wren_try_config))
-	@echo "==== Building wren_try ($(wren_try_config)) ===="
-	@${MAKE} --no-print-directory -C . -f wren_try.make config=$(wren_try_config)
+pigeon_try: pigeon
+ifneq (,$(pigeon_try_config))
+	@echo "==== Building pigeon_try ($(pigeon_try_config)) ===="
+	@${MAKE} --no-print-directory -C . -f pigeon_try.make config=$(pigeon_try_config)
 endif
 
 clean:
-	@${MAKE} --no-print-directory -C . -f wren.make clean
-	@${MAKE} --no-print-directory -C . -f wren_try.make clean
+	@${MAKE} --no-print-directory -C . -f pigeon.make clean
+	@${MAKE} --no-print-directory -C . -f pigeon_try.make clean
 
 help:
 	@echo "Usage: make [config=name] [target]"
@@ -54,6 +54,6 @@ help:
 	@echo "TARGETS:"
 	@echo "   all (default)"
 	@echo "   clean"
-	@echo "   wren"
-	@echo "   wren_try"
+	@echo "   pigeon"
+	@echo "   pigeon_try"
 	@echo ""

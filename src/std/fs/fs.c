@@ -9,7 +9,7 @@
 
 #include "fs.h"
 #include "pigeon.h"
-#include "wren_common.h"
+#include "pigeon_common.h"
 
 // Foreign data for File instances.
 typedef struct {
@@ -215,7 +215,7 @@ static void fileClose(PigeonVM* vm) {
 
 // ---- Module source --------------------------------------------------------
 
-#include "fs.wren.inc"
+#include "fs.pg.inc"
 
 const char* pigeonFsSource() {
   return fsModuleSource;

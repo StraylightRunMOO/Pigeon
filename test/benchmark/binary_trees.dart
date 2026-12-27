@@ -1,4 +1,4 @@
-// Ported from the Wren version.
+// Ported from the Pigeon version.
 
 class Tree {
   var _item;

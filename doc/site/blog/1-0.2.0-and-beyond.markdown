@@ -3,6 +3,10 @@
 
 ---
 
+> This post is preserved from the upstream project this tree was derived from.
+> It describes that project's history, website, and API names. Current Pigeon
+> documentation lives in the rest of this site.
+
 ### 0.2.0 is here
 
 It's time to tag a release!

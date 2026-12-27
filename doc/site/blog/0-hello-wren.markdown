@@ -3,6 +3,10 @@
 
 ---
 
+> This post is preserved from the upstream project this tree was derived from.
+> It describes that project's history, website, and API names. Current Pigeon
+> documentation lives in the rest of this site.
+
 Welcome to the new Wren development blog!
 
 Around November 2018 on the Wren mailing list, munificent announced that a new maintainer is taking over the development and maintainence of the Wren language. [The original post is here, with all the details.](https://groups.google.com/forum/#!topic/wren-lang/cMUwij-NIn0)

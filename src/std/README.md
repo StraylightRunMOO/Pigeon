@@ -30,7 +30,7 @@ Stdlib is also imported with a bare name (`"fs"`, not `"pigeon/fs"`).
 
 Transport-agnostic I/O over raw file descriptors.
 
-```wren
+```pigeon
 import "io" for Pipe, Reader, Writer
 
 var p = Pipe.create()
@@ -42,7 +42,7 @@ p.close()
 
 Wrap an `os` or `fs.File` descriptor:
 
-```wren
+```pigeon
 import "io" for io
 import "os" for os
 io.writer(os.stdout).writeln("hi")
@@ -52,7 +52,7 @@ io.writer(os.stdout).writeln("hi")
 
 `File` is the file type. Static helpers and instance methods share the same class.
 
-```wren
+```pigeon
 import "fs" for File, fs
 
 File.write("out.txt", "hello")
@@ -64,12 +64,12 @@ System.print(f.read(2))  // he
 f.close()
 ```
 
-Reads and writes are **byte-exact**. A Wren string is a byte buffer; embedded NUL
+Reads and writes are **byte-exact**. A Pigeon string is a byte buffer; embedded NUL
 bytes are preserved. Do not treat file contents as C strings.
 
 ## `time`
 
-```wren
+```pigeon
 import "time" for Time, Duration, Timer
 
 var t = Time.new(2024, 1, 15, 10, 30, 0)
@@ -83,7 +83,7 @@ Time.sleep(0.01)
 
 ## `encoding/json`
 
-```wren
+```pigeon
 import "encoding/json" for Json
 
 var obj = Json.parse("{\"a\":[1,true,null]}")
@@ -92,11 +92,11 @@ System.print(Json.encode(obj))   // {"a":[1,true,null]}  (key order not stable)
 ```
 
 `parse` is a C recursive-descent parser that builds `List` / `Map` through the
-VM API. `encode` walks Wren values; object keys must be strings.
+VM API. `encode` walks Pigeon values; object keys must be strings.
 
 ## `math/random`
 
-```wren
+```pigeon
 import "math/random" for Random
 
 var r = Random.new(42)   // deterministic
@@ -107,8 +107,8 @@ System.print(r.nextInt(100))
 
 ## Adding a module
 
-1. `src/std/<name>/<name>.wren` plus `.c` / `.h` if there are foreign methods
-2. `python3 util/wren_to_c_string.py src/std/<name>/<name>.wren.inc src/std/<name>/<name>.wren`
-3. Register in `src/std/wren_stdlib.c` (name, source, binds, default export, export list)
+1. `src/std/<name>/<name>.pg` plus `.c` / `.h` if there are foreign methods
+2. `python3 util/pigeon_to_c_string.py src/std/<name>/<name>.pg.inc src/std/<name>/<name>.pg`
+3. Register in `src/std/pigeon_stdlib.c` (name, source, binds, default export, export list)
 4. Add the `.c` to `CMakeLists.txt`
-5. Add `test/stdlib/<name>.wren`
+5. Add `test/stdlib/<name>.pg`
